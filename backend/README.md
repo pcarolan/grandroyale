@@ -1,11 +1,14 @@
 # Sign-up backend
 
-Two forms post to one Apps Script web app, bound to one Google Sheet ("Grand Royale SMS list"). Each form writes to its own tab:
+Three forms post to one Apps Script web app, bound to one Google Sheet ("Grand Royale SMS list"). Each form writes to its own tab:
 
 | Form | Page | Tab | Row |
 |---|---|---|---|
 | SMS sign-up | homepage card | the first tab (or a tab named `sms`, if you add one) | `timestamp, phone, consent, source`, once per phone |
 | Bar owner pop up sign-up (`form=lead`) | `/cook` | `leads` (made on the first sign-up) | `timestamp, lead_status` (always `New`), then one column per field, `lead_source` last. One row per sign-up |
+| Dinner feedback (`form=feedback`) | `/feedback` (table QR codes) | `feedback` (made on the first answer) | `timestamp, name, phone, favorite, rating, change, again, text_ok, consent_text, source`. One row per answer |
+
+Feedback needs a name and a phone; the other answers may be empty. `text_ok` is `yes` only when the guest ticked "text me about future dinners" (unticked by default), and then `consent_text` holds the exact words they ticked. Feedback is never copied to the SMS list: add a `text_ok=yes` number to the list yourself if you want to text them. `source` is `feedback:qr` from the table codes, `feedback-page` otherwise.
 
 Leads need a last name and an email; everything else is optional. A hidden `website` field is a bot trap: if it's filled, nothing is written. `lead_source` is `cook-page`, or `cook-page:<tag>` when the link carried `?src=<tag>` (e.g. a flyer's QR code: `grandroyalepizza.com/cook/?src=flyer`).
 

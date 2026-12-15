@@ -265,3 +265,113 @@ export function cookHTML() {
 `;
   return page('A free pop up at your bar: Grand Royale Pizza', head, css, body);
 }
+
+// ---- feedback/index.html: the friends-and-family dinner (Dec 28, 2026). Guests scan the QR code on their table
+// (tools/qr.mjs) and answer one question per screen on their phone. Posts to the same Apps Script with form=feedback,
+// into the Sheet's "feedback" tab. The texting checkbox is its own question, unticked, and never required.
+export const FEEDBACK = {
+  consent: 'Yes, text me about future Grand Royale dinners. Message and data rates may apply. Reply STOP to stop.',
+  again: ['Yes', 'Maybe', 'No'],
+  ratings: [['1', 'rough'], ['2', 'meh'], ['3', 'good'], ['4', 'great'], ['5', 'the best']],
+};
+
+export function feedbackHTML() {
+  const css = `
+  [hidden] { display: none !important; }
+  main { position: relative; padding: 18px 16px 70px; max-width: 700px; }
+  .name { display: block; width: min(360px, 70vw); margin: 0 0 4px -6px; transform: rotate(-5deg); }
+  .name img { display: block; width: 100%; height: auto; }
+  .name:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+  #fb-card { position: relative; z-index: 10; width: min(560px, 100%); margin: 26px 0 0; padding: 30px 20px 24px; transform: rotate(-.6deg);
+    background: var(--paper) repeating-linear-gradient(transparent 0 31px, rgba(31, 63, 176, .18) 31px 32px); border-top: 3px solid var(--red);
+    box-shadow: -14px 12px 0 rgba(26, 26, 26, .12); }
+  #fb-card .hello { margin: 0 0 18px; font-size: 17px; font-weight: 700; }
+  .count { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--red); }
+  .step { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .step legend, .step h2 { display: block; padding: 0; margin: 0 0 14px; font: 900 28px/1.05 "Arial Black", Arial, sans-serif; }
+  .step legend:focus, .step h2:focus { outline: none; }
+  .step .hint { margin: -6px 0 14px; font-size: 15px; font-weight: 700; }
+  .f { margin: 0 0 12px; }
+  .f label { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 700; }
+  .f input, .f textarea { display: block; width: 100%; min-height: 52px; padding: 10px 12px; font: 700 19px/1.25 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; }
+  .f textarea { min-height: 130px; resize: vertical; }
+  .f input:focus, .f textarea:focus, #fb-card button:focus-visible, .pick input:focus-visible + span, .tick input:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .f input[aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
+  /* answers you tap: big squares in a row, typed labels under them */
+  .picks { display: flex; gap: 8px; margin: 0 0 8px; }
+  .pick { flex: 1 1 0; min-width: 0; position: relative; text-align: center; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick span { display: block; padding: 12px 2px 10px; background: #fff; border: 2px solid var(--ink); font-weight: 700; }
+  .pick b { display: block; font: 900 26px/1 "Arial Black", Arial, sans-serif; }
+  .pick small { display: block; margin-top: 4px; font-size: 12px; }
+  .pick input:checked + span { background: var(--ink); color: var(--paper); }
+  .again .pick b { font-size: 20px; }
+  .tick { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: #fff; border: 2px solid var(--ink); font-weight: 700; cursor: pointer; }
+  .tick input { flex: 0 0 auto; width: 28px; height: 28px; margin: 0; accent-color: var(--red); }
+  .fine { margin: 10px 0 0; font-size: 14px; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #fb-card .error { margin: 10px 0 0; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
+  .moves { display: flex; gap: 10px; margin-top: 18px; }
+  #fb-card button { min-height: 56px; padding: 10px 14px; font: 900 21px/1.1 "Arial Black", Arial, sans-serif; border-radius: 0; cursor: pointer; }
+  #fb-card .next, #fb-card .send { flex: 1 1 auto; color: var(--paper); background: var(--red); border: 0; transform: rotate(.5deg); }
+  #fb-card .back { flex: 0 0 auto; color: var(--ink); background: transparent; border: 2px solid var(--ink); font-size: 16px; }
+  #fb-card button:disabled { opacity: .7; }
+  #fb-card .success p { font-size: 18px; font-weight: 700; }
+  /* without the script, every question shows at once and the step buttons hide */
+  html:not(.js) .moves .next, html:not(.js) .moves .back, html:not(.js) .count { display: none; }
+  html:not(.js) .step { margin-bottom: 26px; }
+  @media (max-width: 599px) { #fb-card { padding: 26px 14px 20px; transform: none; } .step legend, .step h2 { font-size: 25px; } }
+`;
+  const step = (n, inner, { first = false, last = false } = {}) => `<fieldset class="step" data-step="${n}">
+      ${inner}
+      <p class="moves">${first ? '' : '<button type="button" class="back">Back</button>'}${last ? '<button type="submit" class="send">Send it</button>' : '<button type="button" class="next">Next</button>'}</p>
+    </fieldset>`;
+  const ratings = FEEDBACK.ratings.map(([v, w]) => `<label class="pick"><input type="radio" name="rating" value="${v}"><span><b>${v}</b><small>${w}</small></span></label>`).join('');
+  const again = FEEDBACK.again.map((v) => `<label class="pick"><input type="radio" name="again" value="${v}"><span><b>${v}</b></span></label>`).join('');
+  const body = `<main>
+<a class="name" href="/"><img src="../lettering/wordmark-grand-royale.png" width="1727" height="606" alt="Grand Royale Pizza"></a>
+
+<div class="scrap" id="fb-card">
+  <i class="tape gaffer" aria-hidden="true"></i>
+  <form id="feedback" novalidate>
+    <p class="hello">Thanks for coming to dinner. Seven quick questions, about a minute.</p>
+    <p class="count" id="fb-count" aria-live="polite"></p>
+    <p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+    <input type="hidden" id="source" name="source" value="feedback-page">
+
+    ${step(1, `<legend tabindex="-1">First, who are you?</legend>
+      <p class="f"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="fb-error"></p>`, { first: true })}
+
+    ${step(2, `<legend tabindex="-1">Your number?</legend>
+      <p class="hint" id="phone-hint">So we know who said what. We won't text you unless you say so at the end.</p>
+      <p class="f"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest" required aria-required="true" aria-describedby="phone-hint fb-error"></p>`)}
+
+    ${step(3, `<legend tabindex="-1">Which pizza was your favorite?</legend>
+      <p class="f"><label for="favorite">Your favorite pie</label><input id="favorite" name="favorite" type="text" placeholder="the Royale with Cheese?"></p>`)}
+
+    ${step(4, `<legend tabindex="-1">How was dinner, 1 to 5?</legend>
+      <div class="picks">${ratings}</div>`)}
+
+    ${step(5, `<legend tabindex="-1">What would you change?</legend>
+      <p class="f"><label for="change">Anything at all: a pie, the crust, the night</label><textarea id="change" name="change" rows="4"></textarea></p>`)}
+
+    ${step(6, `<legend tabindex="-1">Would you come again?</legend>
+      <div class="picks again">${again}</div>`)}
+
+    ${step(7, `<legend tabindex="-1">Want to hear about the next one?</legend>
+      <label class="tick" for="text_ok"><input type="checkbox" id="text_ok" name="text_ok" value="yes"><span id="consent-text">${esc(FEEDBACK.consent)}</span></label>
+      <p class="fine">Leave it empty and we won't text you. Your answers are only for us.</p>`, { last: true })}
+
+    <p class="error" id="fb-error" role="alert" hidden></p>
+  </form>
+  <div class="success" id="fb-success" hidden>
+    <h2 tabindex="-1">Got it. Thank you.</h2>
+    <p>That's everything. Go have another slice.</p>
+  </div>
+</div>
+</main>
+<script>document.documentElement.classList.add('js');</script>
+<script src="../assets/config.js"></script>
+<script type="module" src="../assets/feedback.js"></script>`;
+  return page('Dinner feedback: Grand Royale Pizza', '<meta name="robots" content="noindex">\n<meta name="description" content="A few questions for guests at the Grand Royale Pizza dinner.">\n', css, body);
+}
