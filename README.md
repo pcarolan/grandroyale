@@ -20,6 +20,8 @@ nothing is allowed to overlap it.
 | `lettering/` | Lettering as images: crowned wordmark, stamps, label-maker tape, marker scrawls, sticker. |
 | `assets/` | Sign-up form: `config.js` (endpoint), `signup.js`, `phone.js`. |
 | `cook/index.html`, `assets/lead.js` | The page for bar owners: a free pop up at their bar, and a sign-up that writes to the Sheet's `leads` tab (`backend/README.md`). Written by `node build.mjs` from `tools/pages.mjs` (`cookHTML`). |
+| `feedback/index.html`, `assets/feedback.js` | The dinner feedback page (friends-and-family dinner, 2026-12-28): one question per screen on a phone, written to the Sheet's `feedback` tab (`backend/README.md`). Written by `node build.mjs` from `tools/pages.mjs` (`feedbackHTML`). Not linked from the wall, `noindex`. |
+| `feedback/qr.svg`, `feedback/qr.png` | The table QR code for `https://grandroyalepizza.com/feedback/?src=qr`, written by `node tools/qr.mjs` (no dependencies). Scan it with a phone before printing. |
 | `credits.html`, `404.html` | Thank-you note with every photo's credit, and the not-found page; written by `node build.mjs` from `tools/pages.mjs`. |
 | `scraps/` | The slice tip cut from Cecilia's sketch for 404.html by `node tools/scraps.mjs` (the wall itself shows each photo once); a stand-in until the scans in `TODO-scans.md` arrive. |
 

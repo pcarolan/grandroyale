@@ -13,13 +13,16 @@ writeFileSync('index.html', html.replace(re, (m, a, b) => a + json + b));
 console.log(`inlined ${manifest.length} photos into index.html`);
 
 // the other doors in the house, on the same wall (tools/pages.mjs; bees-pyrm.2)
-const { creditsHTML, notFoundHTML, cookHTML } = await import('./tools/pages.mjs');
+const { creditsHTML, notFoundHTML, cookHTML, feedbackHTML } = await import('./tools/pages.mjs');
 writeFileSync('credits.html', creditsHTML(manifest));
 writeFileSync('404.html', notFoundHTML());
 // the page for bar owners: a free pop up, and the sign-up that feeds the Sheet's "leads" tab (GR-697)
 mkdirSync('cook', { recursive: true });
 writeFileSync('cook/index.html', cookHTML());
-console.log('wrote credits.html, 404.html and cook/index.html');
+// the dinner feedback page the table QR codes open (tools/qr.mjs writes the codes); answers go to the "feedback" tab
+mkdirSync('feedback', { recursive: true });
+writeFileSync('feedback/index.html', feedbackHTML());
+console.log('wrote credits.html, 404.html, cook/index.html and feedback/index.html');
 
 // the blog: a Tumblr-style blog on the same wall (tools/blog.mjs, blog/posts.json)
 const { blogHTML, postPageHTML, loadPosts, feedHTML, FEED_CSS } = await import('./tools/blog.mjs');

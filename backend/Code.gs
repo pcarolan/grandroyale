@@ -1,6 +1,6 @@
 /**
  * Grand Royale Pizza sign-up endpoint (Google Apps Script web app), bound to the "Grand Royale SMS list" Sheet.
- * Two forms post here, and each writes to its own tab by name. See backend/README.md to deploy.
+ * Three forms post here, and each writes to its own tab by name. See backend/README.md to deploy.
  *
  * SMS card on the homepage (no `form`, or form=sms), into the first tab (or a tab named "sms" if there is one):
  *   phone=<+1XXXXXXXXXX>&consent=yes&source=landing&ts=<ISO>
@@ -11,12 +11,20 @@
  *   &zip=...&country=...&state=...&pizzas_per_day=...&business_type=...&distributor=...&tasted=...&heard=...
  *   &lead_source=...&website=<honeypot, must be empty>
  *   Appends one row per sign-up, Lead Status "New". Only last_name and email are required.
+ *
+ * Dinner feedback on /feedback (form=feedback), into the "feedback" tab (made on the first answer if it isn't there):
+ *   form=feedback&name=...&phone=<+1XXXXXXXXXX>&favorite=...&rating=<1-5>&change=...&again=<Yes|Maybe|No>
+ *   &text_ok=<yes|no>&consent_text=<the checkbox's words, when ticked>&source=...&website=<honeypot, must be empty>
+ *   Appends one row per answer. Name and phone are required; the rest may be empty. text_ok is the guest's own
+ *   checkbox (unticked unless they tick it) and is only recorded here: nothing is copied to the SMS list.
  */
 
 var HEADER = ['timestamp', 'phone', 'consent', 'source'];
 var SERVICE = 'grand-royale-signup';
 var SMS_TAB = 'sms';      // optional: if no tab has this name, the SMS list stays in the first tab, as before
 var LEADS_TAB = 'leads';
+var FEEDBACK_TAB = 'feedback';
+var FEEDBACK_HEADER = ['timestamp', 'name', 'phone', 'favorite', 'rating', 'change', 'again', 'text_ok', 'consent_text', 'source'];
 
 // [sheet column header, form field]; timestamp and status are filled in here
 var LEAD_FIELDS = [
@@ -33,7 +41,9 @@ function doGet() {
 
 function doPost(e) {
   var p = (e && e.parameter) || {};
-  if (String(p.form || '').trim() === 'lead') return lead_(p);
+  var form = String(p.form || '').trim();
+  if (form === 'lead') return lead_(p);
+  if (form === 'feedback') return feedback_(p);
   return sms_(p);
 }
 
@@ -95,6 +105,45 @@ function lead_(p) {
     var row = sheet.getLastRow() + 1;
     var values = [new Date(), 'New'].concat(LEAD_FIELDS.map(function (f) { return v[f[1]]; }));
     sheet.getRange(row, 2, 1, values.length - 1).setNumberFormat('@'); // stored as typed text: no numbers, dates or formulas
+    sheet.getRange(row, 1, 1, values.length).setValues([values]);
+    return json_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function feedback_(p) {
+  if (String(p.website || '').trim()) return json_({ ok: true }); // the honeypot
+
+  var clean = function (k, max) {
+    var s = String(p[k] || '').replace(/\s+/g, ' ').trim().slice(0, max);
+    return /^[=+\-@]/.test(s) ? "'" + s : s; // never a formula
+  };
+  var name = clean('name', 100);
+  var phone = String(p.phone || '').trim();
+  var rating = String(p.rating || '').trim();
+  var again = String(p.again || '').trim();
+  var textOk = String(p.text_ok || '').trim() === 'yes' ? 'yes' : 'no';
+  var source = String(p.source || 'feedback-page').replace(/[^\w.:-]/g, '').slice(0, 64) || 'feedback-page';
+
+  if (!name) return json_({ ok: false, error: 'name_required' });
+  if (!/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
+  if (rating && !/^[1-5]$/.test(rating)) return json_({ ok: false, error: 'invalid_rating' });
+  if (['', 'Yes', 'Maybe', 'No'].indexOf(again) === -1) return json_({ ok: false, error: 'invalid_again' });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(FEEDBACK_TAB) || ss.insertSheet(FEEDBACK_TAB, ss.getSheets().length);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(FEEDBACK_HEADER);
+      sheet.setFrozenRows(1);
+    }
+    var row = sheet.getLastRow() + 1;
+    var values = [new Date(), name, phone, clean('favorite', 200), rating, clean('change', 1000), again, textOk,
+      textOk === 'yes' ? clean('consent_text', 300) : '', source];
+    sheet.getRange(row, 2, 1, values.length - 1).setNumberFormat('@'); // stored as typed text
     sheet.getRange(row, 1, 1, values.length).setValues([values]);
     return json_({ ok: true });
   } finally {
