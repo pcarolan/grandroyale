@@ -20,6 +20,7 @@ nothing is allowed to overlap it.
 | `lettering/` | Lettering as images: crowned wordmark, stamps, label-maker tape, marker scrawls, sticker. |
 | `assets/` | Sign-up form: `config.js` (endpoint), `signup.js`, `phone.js`. |
 | `cook/index.html`, `assets/lead.js` | The page for bar owners: a free pop up at their bar, and a sign-up that writes to the Sheet's `leads` tab (`backend/README.md`). Written by `node build.mjs` from `tools/pages.mjs` (`cookHTML`). |
+| `survey/index.html`, `assets/survey.js` | Three questions for blog readers; answers go to the Sheet's `survey` tab. Reword or swap a question in `tools/survey.mjs` and run `node build.mjs`. `/survey/?src=blog` records where the link was. |
 | `credits.html`, `404.html` | Thank-you note with every photo's credit, and the not-found page; written by `node build.mjs` from `tools/pages.mjs`. |
 | `scraps/` | The slice tip cut from Cecilia's sketch for 404.html by `node tools/scraps.mjs` (the wall itself shows each photo once); a stand-in until the scans in `TODO-scans.md` arrive. |
 
@@ -36,7 +37,7 @@ node tools/post-photo.mjs <image> <name>   # blog/photos/<name>.jpg: upright, ma
 node build.mjs                             # writes blog/index.html and blog/<slug>.html
 ```
 
-Text posts use `big` (the headline) and an optional red `stamp`. Don't name people in alt text unless they say so.
+Text posts use `big` (the headline) and an optional red `stamp`. Any post can end on a red button: `"link": {"text": "three questions", "href": "/survey/?src=blog"}`. Don't name people in alt text unless they say so.
 
 ## Changing photos
 

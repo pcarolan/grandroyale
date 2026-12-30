@@ -34,3 +34,9 @@ writeFileSync('blog/index.html', blogHTML(posts));
 }
 for (const p of posts) writeFileSync(`blog/${p.slug}.html`, postPageHTML(p, posts));
 console.log(`wrote blog/index.html and ${posts.length} posts`);
+
+// the survey a blog post can lead into: three questions, answers go to the Sheet's "survey" tab (tools/survey.mjs)
+const { surveyHTML } = await import('./tools/survey.mjs');
+mkdirSync('survey', { recursive: true });
+writeFileSync('survey/index.html', surveyHTML());
+console.log('wrote survey/index.html');
