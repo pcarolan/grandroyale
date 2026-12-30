@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grand Royale Pizza</title>
-<meta name="description" content="Grand Royale Pizza, coming soon to Petoskey, MI. Leave your number and we'll text you the night we open.">
+<meta name="description" content="Grand Royale Pizza, coming soon to Petoskey, MI. Interested in having us for an event? Get a hold of us.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://grandroyalepizza.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grand Royale Pizza">
 <meta property="og:url" content="https://grandroyalepizza.com/">
 <meta property="og:title" content="Grand Royale Pizza">
-<meta property="og:description" content="Coming soon to Petoskey, MI. Leave your number and we'll text you the night we open.">
+<meta property="og:description" content="Coming soon to Petoskey, MI. Interested in having us for an event? Get a hold of us.">
 <meta property="og:image" content="https://grandroyalepizza.com/lettering/wordmark-grand-royale.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -76,44 +76,24 @@
   /* side A, printed in a black box in the corner */
   #card .jtitle::before { position: absolute; top: 6px; width: 22px; height: 22px; background: var(--ink); color: var(--jcard); font: 700 16px/22px Arial, sans-serif; text-align: center; border-radius: 3px; }
   #card .jtitle::before { content: "A"; left: 0; }
-  #card.side-b .jtitle::before { content: "B"; }   /* after sign-up the card flips to side B (Pat 2026-11-16) */
-  #card form, #card .success { flex: 1 1 auto; }
   #card .hand { display: block; height: auto; margin: 0 0 14px; }
   #card .hand.lede-hand { width: 100%; }
-  #card .hand.number-hand { width: 112px; margin: 0 0 6px; }
   #card p.lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* read aloud; the eye gets the handwriting */
-  #card label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #card input {
-    display: block; width: 100%; min-height: 52px; padding: 10px 12px;
-    font: 700 20px/1.2 var(--type); color: var(--ink);
-    background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
-  }
-  #card input::placeholder { color: rgba(26, 26, 26, .5); }
-  #card input:focus, #card button:focus { outline: 3px solid var(--red); outline-offset: 3px; }
-  #card input[aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
-  #card .error { margin: 10px 0 0; padding-left: 10px; border-left: 4px solid var(--ink); font-weight: 700; }
-  #card button {
+  /* the button is a link to the event form (Pat 2026-12-30: no number box here, "just take them to the event sign up web form") */
+  #card .tap {
     display: block; width: 100%; min-height: 58px; margin-top: 16px; padding: 10px 14px;
     font: 900 22px/1.1 "Arial Black", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em;
-    color: transparent; border: 2px solid var(--blueink); border-radius: 0; cursor: pointer;
-    background: var(--jcard) url("lettering/card-button.svg") center / 88% auto no-repeat;   /* white, the words in blue ballpoint by hand; the real text stays for screen readers (Pat 2026-11-16) */
+    color: transparent; text-decoration: none; border: 2px solid var(--blueink);
+    background: var(--jcard) url("lettering/card-button.svg") center / auto 72% no-repeat;   /* white, the words in blue ballpoint by hand; the real text stays for screen readers (Pat 2026-11-16) */
     transform: rotate(.6deg);
   }
-  #card button:active { transform: rotate(.6deg) translateY(2px); }
-  #card button:disabled { opacity: .7; }
-  #card .success h3 { margin: 0 0 10px; font: 900 26px/1.1 "Arial Black", Arial, sans-serif; }
-  #card .success h3:focus { outline: none; }
-  /* side B gets the same heavy rules as side A */
-  #card .success p { margin: 0; font-size: 18px; font-weight: 700; line-height: 36px; background: repeating-linear-gradient(transparent 0 32px, var(--ink) 32px 35px, transparent 35px 36px); }
-  /* desktop: a cassette insert, landscape, the same size on both sides (Pat 2026-11-16) */
+  #card .tap:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  #card .tap:active { transform: rotate(.6deg) translateY(2px); }
+  /* desktop: a cassette insert, landscape (Pat 2026-11-16) */
   @media (min-width: 600px) {
     #card { width: min(560px, calc(100vw - 48px)); aspect-ratio: 1.55 / 1; }
-    #card form { display: flex; gap: 22px; align-items: flex-start; }
-    #card form[hidden] { display: none; }
     #card .jtitle img { width: 58%; }
-    #card form .side-l { flex: 1 1 0; min-width: 0; }
-    #card form .side-r { flex: 1 1 0; min-width: 0; padding-top: 4px; }
-    #card button { font-size: 18px; }
+    #card .hand.lede-hand { width: 72%; margin: 4px auto 14px; }
   }
 
 
@@ -211,7 +191,7 @@
     .cap { height: 18px; left: 9px; bottom: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #card button:active { transform: rotate(.6deg); }
+    #card .tap:active { transform: rotate(.6deg); }
   }
 </style>
 <style id="feed-css">
@@ -253,23 +233,9 @@
 
   <div id="card">
     <div class="jtitle" aria-hidden="true"><img src="lettering/card-title.svg" width="507" height="126" alt="" decoding="async"></div>
-    <form id="signup" novalidate>
-      <div class="side-l">
-      <img class="hand lede-hand" src="lettering/card-lede.svg" width="835" height="396" alt="" aria-hidden="true" decoding="async">
-      <p class="lede">We're not open yet. Leave your number and we'll text you the night we open.</p>
-      </div>
-      <div class="side-r">
-      <img class="hand number-hand" src="lettering/card-number.svg" width="240" height="63" alt="" aria-hidden="true" decoding="async">
-      <label for="phone">your number</label>
-      <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest" required aria-describedby="signup-error">
-      <p class="error" id="signup-error" role="alert" hidden></p>
-      <button type="submit">Text me when the pizza's on</button>
-      </div>
-    </form>
-    <div class="success" id="signup-success" hidden>
-      <h3 tabindex="-1">Got it.</h3>
-      <p>We'll text <strong id="signup-number"></strong> once, when the pizza's on.</p>
-    </div>
+    <img class="hand lede-hand" src="lettering/card-lede.svg" width="888" height="306" alt="" aria-hidden="true" decoding="async">
+    <p class="lede">If you're interested in having us for an event, get a hold of us.</p>
+    <a class="tap" href="party/?src=homepage">Get a hold of us</a>
   </div>
 
   <!-- the blog, on the homepage (Pat 2026-11-16): written by node build.mjs from blog/posts.json; the wall's photos sit behind it -->
@@ -640,7 +606,5 @@ slices after 2am ..... no
   else fetch('photos/manifest.json').then(function (r) { return r.json(); }).then(start, function () { start([]); });
 })();
 </script>
-<script src="assets/config.js"></script>
-<script type="module" src="assets/signup.js"></script>
 </body>
 </html>

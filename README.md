@@ -18,7 +18,7 @@ nothing is allowed to overlap it.
 | `photos/manifest.json` | One entry per photo: file, alt, source_url, author, license, treatment, weight (1-10; 7+ also shows on phones), size, optional marker caption. |
 | `photos/ATTRIBUTION.md` | Credits and licenses for every photo. |
 | `lettering/` | Lettering as images: crowned wordmark, stamps, label-maker tape, marker scrawls, sticker. |
-| `assets/` | Sign-up form: `config.js` (endpoint), `signup.js`, `phone.js`. |
+| `assets/` | The forms: `config.js` (endpoint), `phone.js`, and one script per form page. The homepage card has no form; its button opens `/party`. |
 | `cook/index.html`, `assets/lead.js` | The page for bar owners: a free pop up at their bar, and a sign-up that writes to the Sheet's `leads` tab (`backend/README.md`). Written by `node build.mjs` from `tools/pages.mjs` (`cookHTML`). |
 | `survey/index.html`, `assets/survey.js` | Three questions for blog readers; answers go to the Sheet's `survey` tab. Reword or swap a question in `tools/survey.mjs` and run `node build.mjs`. `/survey/?src=blog` records where the link was. |
 | `party/index.html`, `assets/party.js` | Ask us about a pizza party or event; inquiries go to the Sheet's `parties` tab. Yes or Maybe to the survey's party question goes straight there, and the MENU scrap on the wall links there too. Written from `tools/party.mjs`. |
