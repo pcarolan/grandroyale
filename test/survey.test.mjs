@@ -27,7 +27,7 @@ test("Patrick's three questions, in order: a box, tick any, pick one; no contact
     ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
   ]);
   assert.equal((p.match(/class="q"/g) || []).length, 3);
-  assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events', 'A food truck', 'Delivery', 'Frozen']);
+  assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen']);
   assert.doesNotMatch(p, /name="(name|phone|email)"/);
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');
 });

@@ -13,7 +13,7 @@ export const SURVEY = {
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
-      options: ['A sit-down restaurant', 'At events', 'A food truck', 'Delivery', 'Frozen'] },
+      options: ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen'] },
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
       // once the answers are in, these go straight to the party page; anything else gets the thank-you
       then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
@@ -47,7 +47,8 @@ export const CARD_CSS = `
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
   .one .pick span { text-align: center; }
-  .many .pick span::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 12px; vertical-align: -3px; border: 2px solid currentColor; }
+  .many .pick span { display: flex; align-items: center; }
+  .many .pick span::before { content: ""; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 12px; border: 2px solid currentColor; }
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
