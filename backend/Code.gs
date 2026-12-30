@@ -1,6 +1,6 @@
 /**
  * Grand Royale Pizza sign-up endpoint (Google Apps Script web app), bound to the "Grand Royale SMS list" Sheet.
- * Three forms post here, and each writes to its own tab by name. See backend/README.md to deploy.
+ * Four forms post here, and each writes to its own tab by name. See backend/README.md to deploy.
  *
  * SMS card on the homepage (no `form`, or form=sms), into the first tab (or a tab named "sms" if there is one):
  *   phone=<+1XXXXXXXXXX>&consent=yes&source=landing&ts=<ISO>
@@ -17,6 +17,11 @@
  *   &website=<honeypot, must be empty>
  *   Appends one row per person, each question next to its answer, so rewording a question needs no change here.
  *   At least one answer is required. No name, phone or email is asked for or stored.
+ *
+ * Party inquiry on /party (form=party), into the "parties" tab (made on the first inquiry if it isn't there):
+ *   form=party&name=...&email=...&phone=<+1XXXXXXXXXX>&when=...&people=...&town=...&details=...&source=...
+ *   &website=<honeypot, must be empty>
+ *   Appends one row per inquiry, status "New". Name and email are required. Nothing is copied to the SMS list.
  */
 
 var HEADER = ['timestamp', 'phone', 'consent', 'source'];
@@ -26,6 +31,8 @@ var LEADS_TAB = 'leads';
 var SURVEY_TAB = 'survey';
 var SURVEY_QUESTIONS = 3;
 var SURVEY_HEADER = ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source'];
+var PARTIES_TAB = 'parties';
+var PARTIES_HEADER = ['timestamp', 'status', 'name', 'email', 'phone', 'when', 'people', 'town', 'details', 'source'];
 
 // [sheet column header, form field]; timestamp and status are filled in here
 var LEAD_FIELDS = [
@@ -44,6 +51,7 @@ function doPost(e) {
   var p = (e && e.parameter) || {};
   if (String(p.form || '').trim() === 'lead') return lead_(p);
   if (String(p.form || '').trim() === 'survey') return survey_(p);
+  if (String(p.form || '').trim() === 'party') return party_(p);
   return sms_(p);
 }
 
@@ -124,6 +132,17 @@ function survey_(p) {
   if (!answered) return json_({ ok: false, error: 'answer_required' });
   row.push(text_(p.source || 'survey-page', 64));
   return addRow_(SURVEY_TAB, SURVEY_HEADER, row);
+}
+
+function party_(p) {
+  if (String(p.website || '').trim()) return json_({ ok: true }); // the honeypot
+
+  var name = text_(p.name, 100), email = String(p.email || '').trim().slice(0, 200), phone = String(p.phone || '').trim();
+  if (!name) return json_({ ok: false, error: 'name_required' });
+  if (!/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid_email' });
+  if (phone && !/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
+  return addRow_(PARTIES_TAB, PARTIES_HEADER, [new Date(), 'New', name, email, phone, text_(p.when, 200), text_(p.people, 100),
+    text_(p.town, 100), text_(p.details, 1000), text_(p.source || 'party-page', 64)]);
 }
 
 // one line of typed text, never a formula

@@ -1,11 +1,12 @@
 # Sign-up backend
 
-Three forms post to one Apps Script web app, bound to one Google Sheet ("Grand Royale SMS list"). Each form writes to its own tab:
+Four forms post to one Apps Script web app, bound to one Google Sheet ("Grand Royale SMS list"). Each form writes to its own tab:
 
 | Form | Page | Tab | Row |
 |---|---|---|---|
 | SMS sign-up | homepage card | the first tab (or a tab named `sms`, if you add one) | `timestamp, phone, consent, source`, once per phone |
 | Bar owner pop up sign-up (`form=lead`) | `/cook` | `leads` (made on the first sign-up) | `timestamp, lead_status` (always `New`), then one column per field, `lead_source` last. One row per sign-up |
+| Party inquiry (`form=party`) | `/party` | `parties` (made on the first inquiry) | `timestamp, status` (always `New`), `name, email, phone, when, people, town, details, source`. Name and email required |
 | Survey (`form=survey`) | `/survey` | `survey` (made on the first answer) | `timestamp, survey, question_1, answer_1, question_2, answer_2, question_3, answer_3, source`. One row per person, no name or contact details |
 
 Leads need a last name and an email; everything else is optional. A hidden `website` field is a bot trap: if it's filled, nothing is written. `lead_source` is `cook-page`, or `cook-page:<tag>` when the link carried `?src=<tag>` (e.g. a flyer's QR code: `grandroyalepizza.com/cook/?src=flyer`).

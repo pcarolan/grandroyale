@@ -1,0 +1,51 @@
+// The party inquiry at /party, the survey's way into it, and the "parties" tab in Code.gs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
+const { WALL_CSS } = await import('../tools/pages.mjs');
+const { partyHTML } = await import('../tools/party.mjs');
+
+test('party/index.html is current (node build.mjs) and on the same wall', () => {
+  const p = read('party/index.html');
+  assert.equal(p, partyHTML());
+  assert.ok(p.includes(WALL_CSS));
+  assert.doesNotMatch(p, /<header\b|<nav\b/i);
+  assert.doesNotMatch(p, /\bhot\b|wood|\byr\b/i, 'house words');
+  assert.doesNotMatch(p, /display:\s*grid|flex-wrap|fonts\.googleapis|@font-face/);
+  assert.doesNotMatch(p, /\$\d/, 'no prices until Pat and Todd set them');
+  const required = [...p.matchAll(/<input[^>]*\brequired\b[^>]*>/g)].map((m) => m[0].match(/name="([^"]+)"/)[1]);
+  assert.deepEqual(required, ['name', 'email']);
+});
+
+test('the way in: the survey after a Yes or Maybe, and the menu scrap on the wall', () => {
+  const s = read('survey/index.html');
+  assert.match(s, /data-then="Yes\|Maybe"/);
+  assert.match(s, /<div id="then2" hidden>.*href="\/party\/\?src=survey"/);
+  assert.match(read('index.html'), /<a href="party\/">your party \.+ ask us<\/a>/);
+});
+
+test('Code.gs: an inquiry is one row in "parties"; bad ones and bots write nothing', () => {
+  const sheets = [];
+  const add = (name) => { const rows = []; const s = { name, rows, getLastRow: () => rows.length, appendRow: (r) => rows.push([...r]), setFrozenRows() {},
+    getRange: (r) => ({ setNumberFormat() {}, setValues: ([v]) => { rows[r - 1] = [...v]; } }) }; sheets.push(s); return s; };
+  add('Sheet1');
+  const ss = { getSheetByName: (n) => sheets.find((s) => s.name === n) || null, getSheets: () => sheets, insertSheet: add };
+  const ctx = { SpreadsheetApp: { getActiveSpreadsheet: () => ss }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ setMimeType: () => JSON.parse(t) }) } };
+  vm.createContext(ctx);
+  vm.runInContext(read('backend/Code.gs'), ctx);
+  const post = (parameter) => ctx.doPost({ parameter });
+  assert.deepEqual(post({ form: 'party', email: 'a@example.com' }), { ok: false, error: 'name_required' });
+  assert.deepEqual(post({ form: 'party', name: 'A', email: '=x@example.com' }), { ok: false, error: 'invalid_email' });
+  assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', phone: '555' }), { ok: false, error: 'invalid_phone' });
+  assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', website: 'x' }), { ok: true });
+  assert.equal(sheets.length, 1);
+  assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', phone: '+12315550100', when: 'June', people: '40', town: 'Petoskey', details: '=1+1', source: 'party:survey' }), { ok: true });
+  assert.equal(sheets[1].name, 'parties');
+  assert.deepEqual(sheets[1].rows[1].slice(1), ['New', 'A', 'a@example.com', '+12315550100', 'June', '40', 'Petoskey', "'=1+1", 'party:survey']);
+  assert.equal(sheets[0].rows.length, 0, 'the SMS list is untouched');
+});

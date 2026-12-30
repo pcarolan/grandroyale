@@ -49,6 +49,11 @@ if (form) {
       return showError(MSG.network);
     }
 
+    // Yes or Maybe to "know anyone who wants a pizza party?" gets the way to ask us about one
+    form.querySelectorAll('.q').forEach((q, i) => {
+      const next = document.getElementById(`then${i + 1}`);
+      if (next) next.hidden = !(q.dataset.then || '').split('|').includes(body.get(`a${i + 1}`));
+    });
     form.hidden = true;
     success.hidden = false;
     success.querySelector('h2').focus();

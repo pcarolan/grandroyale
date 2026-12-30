@@ -12,7 +12,9 @@ export const SURVEY = {
   intro: 'About our pizza. Takes a minute. No name, no number.',
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
-    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'] },
+    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
+      // after sending, Yes and Maybe get a way to ask us about it
+      then: { on: ['Yes', 'Maybe'], text: "Know someone with a party coming up? We'd like to hear about it.", link: 'Tell us about the party', href: '/party/?src=survey' } },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Only check what you'd actually do.",
       options: ['A sit-down restaurant', 'At events', 'Delivery', 'Frozen'] },
   ],
@@ -53,6 +55,7 @@ export const CARD_CSS = `
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }
   .card button:disabled { opacity: .7; }
+  .card .go { display: block; padding: 17px 14px; font: 900 21px/1.1 "Arial Black", Arial, sans-serif; text-align: center; text-decoration: none; color: var(--paper); background: var(--red); transform: rotate(.5deg); }
   .success p { font-size: 18px; font-weight: 700; }
   .back { display: inline-block; margin: 40px 0 0 6vw; padding: 8px 12px; background: var(--paper); transform: rotate(1.5deg); font-weight: 700; }
   @media (max-width: 599px) { .card { padding: 28px 16px 22px; transform: none; } .card h1, .card h2 { font-size: 30px; } }
@@ -79,7 +82,7 @@ ${body}
 </html>
 `;
 
-function question({ type, q, hint, options }, i) {
+function question({ type, q, hint, options, then }, i) {
   const n = i + 1, num = `<span class="n">${n}.</span> `;
   const small = hint ? `\n      <p class="hint" id="h${n}">${esc(hint)}</p>` : '';
   const by = hint ? ` aria-describedby="h${n}"` : '';
@@ -89,15 +92,18 @@ function question({ type, q, hint, options }, i) {
       <textarea id="a${n}" name="a${n}" rows="4" maxlength="1000"${by}></textarea>
     </div>`;
   }
+  const go = then ? ` data-then="${esc(then.on.join('|'))}"` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
-  return `    <fieldset class="q" data-q="${esc(q)}"${by}>
+  return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>
       <legend>${num}${esc(q)}</legend>${small}
       <div class="picks ${type}">${picks}</div>
     </fieldset>`;
 }
 
 export function surveyHTML(s = SURVEY) {
+  const next = s.questions.map(({ then }, i) => then ? `
+    <div id="then${i + 1}" hidden><p>${esc(then.text)}</p><a class="go" href="${esc(then.href)}">${esc(then.link)}</a></div>` : '').join('');
   const body = `
 <div class="scrap card">
   <i class="tape gaffer" aria-hidden="true"></i>
@@ -111,7 +117,7 @@ ${s.questions.map(question).join('\n')}
   </form>
   <div class="success" id="survey-success" hidden>
     <h2 tabindex="-1">${esc(s.thanks[0])}</h2>
-    <p>${esc(s.thanks[1])}</p>
+    <p>${esc(s.thanks[1])}</p>${next}
   </div>
 </div>
 `;
