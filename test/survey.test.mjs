@@ -29,7 +29,7 @@ test("Patrick's four questions, in order; the heading counts them", () => {
   ]);
   assert.match(SURVEY.title, /^Four questions/);
   assert.equal((p.match(/class="q"/g) || []).length, 4);
-  assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events', 'A food truck', 'Delivery', 'Frozen']);
+  assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen']);
   assert.match(p, /<div class="contact" data-on="Get involved\|Invest\|Both" hidden>[\s\S]*name="name"[\s\S]*name="email"[\s\S]*name="phone"/, 'contact fields stay shut until someone wants in');
   assert.doesNotMatch(p, /\$\d|\bequity\b|\bshares\b|\breturns\b/i, 'interest only: no offer, amounts or terms');
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');

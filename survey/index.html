@@ -62,7 +62,8 @@
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
   .one .pick span { text-align: center; }
-  .many .pick span::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 12px; vertical-align: -3px; border: 2px solid currentColor; }
+  .many .pick span { display: flex; align-items: center; }
+  .many .pick span::before { content: ""; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 12px; border: 2px solid currentColor; }
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
@@ -95,7 +96,7 @@
     <fieldset class="q" data-q="Realistically, no BS: how would you want to enjoy our pizza?" aria-describedby="h2">
       <legend><span class="n">2.</span> Realistically, no BS: how would you want to enjoy our pizza?</legend>
       <p class="hint" id="h2">Check as many as you want, but only what you'd actually do.</p>
-      <div class="picks many"><label class="pick"><input type="checkbox" name="a2" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a2" value="At events"><span>At events</span></label><label class="pick"><input type="checkbox" name="a2" value="A food truck"><span>A food truck</span></label><label class="pick"><input type="checkbox" name="a2" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a2" value="Frozen"><span>Frozen</span></label></div>
+      <div class="picks many"><label class="pick"><input type="checkbox" name="a2" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a2" value="At events: weddings, festivals, farmers markets"><span>At events: weddings, festivals, farmers markets</span></label><label class="pick"><input type="checkbox" name="a2" value="A food truck"><span>A food truck</span></label><label class="pick"><input type="checkbox" name="a2" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a2" value="Frozen"><span>Frozen</span></label></div>
     </fieldset>
     <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-go="Yes|Maybe" data-href="/party/?src=survey">
       <legend><span class="n">3.</span> Do you know anyone who wants to throw a pizza party or event?</legend>

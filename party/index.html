@@ -62,7 +62,8 @@
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
   .one .pick span { text-align: center; }
-  .many .pick span::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 12px; vertical-align: -3px; border: 2px solid currentColor; }
+  .many .pick span { display: flex; align-items: center; }
+  .many .pick span::before { content: ""; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 12px; border: 2px solid currentColor; }
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
