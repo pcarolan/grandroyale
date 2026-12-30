@@ -8,8 +8,8 @@ const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 // type: text (a box), one (tap one), many (tick any). Code.gs has room for three questions.
 export const SURVEY = {
   id: 'pizza-party-2026-12',
-  title: 'Three questions.',
-  intro: 'About our pizza. Takes a minute. No name, no number.',
+  title: 'Three questions about our pizza.',
+  intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
