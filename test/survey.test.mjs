@@ -27,7 +27,7 @@ test("Patrick's three questions, in order: a box, tick any, pick one; no contact
     ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
   ]);
   assert.equal((p.match(/class="q"/g) || []).length, 3);
-  assert.equal((p.match(/type="checkbox" name="a2"/g) || []).length, 4);
+  assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen']);
   assert.doesNotMatch(p, /name="(name|phone|email)"/);
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');
 });
@@ -62,6 +62,9 @@ test('Code.gs: each person is one row in the "survey" tab, questions beside answ
   assert.deepEqual(tab.rows[0], ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source']);
   assert.deepEqual(tab.rows[1].slice(1), ['x', 'Change?', `'=IMPORTXML("x") more`, 'Party?', 'Yes', 'How?', 'At events; Frozen', 'survey:blog']);
   assert.equal(tab.rows.length, 3);
+  const all = SURVEY.questions[1].options.join('; ');
+  assert.deepEqual(post({ form: 'survey', q2: 'How?', a2: all }), { ok: true });
+  assert.equal(tab.rows[3][5], all, 'every choice fits in one answer');
   assert.equal(sheets[0].rows.length, 0, 'the SMS list is untouched');
 });
 
