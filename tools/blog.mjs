@@ -76,6 +76,7 @@ const CSS = `
   .post .big { margin: 10px 4px 6px; font: 900 clamp(38px, 9vw, 56px)/.95 "Arial Black", Arial, sans-serif; letter-spacing: -.02em; }
   .post .stamp { display: inline-block; margin: 6px 0 16px 8px; padding: 4px 12px 2px; border: 4px solid var(--red); color: var(--red); font: 900 30px/1 "Arial Black", Arial, sans-serif; text-transform: uppercase; transform: rotate(-7deg); }
   .post p { margin: 0 4px 10px; font-size: 16px; }
+  .post .go { display: block; margin: 16px 4px 4px; padding: 16px 14px; background: var(--red); color: var(--paper); font: 900 22px/1.1 "Arial Black", Arial, sans-serif; text-align: center; text-decoration: none; transform: rotate(.5deg); }
   .meta { margin: 14px 4px 0; padding-top: 10px; border-top: 1px dashed var(--ink); font-size: 13px; }
   .meta .tags a { color: var(--red); text-decoration: none; margin-right: 10px; white-space: nowrap; }
   .meta .when { display: block; margin-top: 6px; opacity: .8; }
@@ -112,7 +113,7 @@ function postHTML(post, i, { link = true, base = '' } = {}) {
   return `<li class="scrap post" id="${post.slug}" data-tags="${esc(post.tags.map((t) => t.replace(/\s+/g, '-')).join(' '))}">
 <i class="${tape}" aria-hidden="true" style="left:${(30 + r() * 40).toFixed(0)}%"></i>
 ${post.photos.length ? photoset(post, base) + '\n' : ''}<h2>${title}</h2>
-${post.big ? `<p class="big">${esc(post.big)}</p>\n` : ''}${post.stamp ? `<span class="stamp">${esc(post.stamp)}</span>\n` : ''}${post.body.map((p) => `<p>${esc(p)}</p>`).join('\n')}
+${post.big ? `<p class="big">${esc(post.big)}</p>\n` : ''}${post.stamp ? `<span class="stamp">${esc(post.stamp)}</span>\n` : ''}${post.body.map((p) => `<p>${esc(p)}</p>`).join('\n')}${post.link ? `\n<a class="go" href="${esc(post.link.href)}">${esc(post.link.text)}</a>` : ''}
 <div class="meta"><span class="tags">${post.tags.map((t) => base ? `<span>#${esc(t)}</span>` : `<a href="${link ? '' : './'}#${esc(t.replace(/\s+/g, '-'))}">#${esc(t)}</a>`).join('')}</span><span class="when">${base ? `<a href="#${post.slug}">${day(post.date)}</a>` : day(post.date)} &middot; ${esc(post.place || 'Petoskey, MI')}${base ? ` &middot; <a class="share" href="${SITE}/blog/${post.slug}.html">share</a>` : ''}</span></div>
 </li>`;
 }
@@ -192,6 +193,7 @@ export const FEED_CSS = `
   #blog .scrap { position: relative; background: var(--paper); }
   #blog .tape { position: absolute; top: -12px; width: 96px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: var(--tape); }
   #blog .tape.gaffer { background: var(--ink); opacity: .93; }
+  #blog .go { display: block; margin: 16px 4px 4px; padding: 16px 14px; background: var(--red); color: var(--paper); font: 900 22px/1.1 "Arial Black", Arial, sans-serif; text-align: center; text-decoration: none; transform: rotate(.5deg); }
   #blog .feed { list-style: none; margin: 0; padding: 0; }
   #blog .post { scroll-margin-top: 24px; width: min(540px, 100%); margin: 0 auto 54px; padding: 12px 12px 14px; box-shadow: 2px 3px 0 rgba(26, 26, 26, .18); }
   #blog .set { margin: 0 0 12px; }
