@@ -19,15 +19,15 @@ test('survey/index.html is current (node build.mjs) and on the same wall', () =>
   assert.doesNotMatch(p, /display:\s*grid|flex-wrap|fonts\.googleapis|@font-face/);
 });
 
-test("Patrick's three questions, in order: a box, pick one, tick any; no contact details", () => {
+test("Patrick's three questions, in order: a box, tick any, pick one; no contact details", () => {
   const p = read('survey/index.html');
   assert.deepEqual(SURVEY.questions.map((q) => [q.type, q.q]), [
     ['text', 'What would you change or like to see different about our pizza?'],
-    ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
     ['many', 'Realistically, no BS: how would you want to enjoy our pizza?'],
+    ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
   ]);
   assert.equal((p.match(/class="q"/g) || []).length, 3);
-  assert.equal((p.match(/type="checkbox" name="a3"/g) || []).length, 4);
+  assert.equal((p.match(/type="checkbox" name="a2"/g) || []).length, 4);
   assert.doesNotMatch(p, /name="(name|phone|email)"/);
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');
 });

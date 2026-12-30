@@ -12,9 +12,9 @@ export const SURVEY = {
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
-    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'] },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Only check what you'd actually do.",
       options: ['A sit-down restaurant', 'At events', 'Delivery', 'Frozen'] },
+    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'] },
   ],
   thanks: ['Got it. Thank you.', 'That helps us figure out what to do next.'],
 };
