@@ -1,8 +1,65 @@
 [
  {
+  "slug": "pizza-party",
+  "date": "2026-12-28",
+  "title": "pizza and lions pop up, petoskey, michigan",
+  "body": [
+   "Monday, December 28th.",
+   "We baked about 30 pies for 27 people on Monday night. The response was overwhelming, and we're grateful to have so many friends and family who made the trip.",
+   "Chef Todd cooked everything from the \"Royale with Cheese\", our hot honey pepperoni margherita, to mushroom and white sauce, with s'mores and everything pizza at the end to top it off.",
+   "The goal was to find out if we could make a restaurant-quality pizza, if people liked it, and how feasible it might be to turn it into a business.",
+   "The Lions pulled out the win, 17-10, and kept themselves in the race for the division. Go Lions.",
+   "We had a great time. If nothing else, we're blown away by how great our friends are.",
+   "What's next? We'd love to get your thoughts in the survey, and try a live event where we expand beyond friends and family."
+  ],
+  "link": {
+   "href": "/survey/?src=blog",
+   "text": "Take the survey"
+  },
+  "photos": [
+   {
+    "file": "party-ovens-night.jpg",
+    "alt": "The two ovens glowing orange at night, the tables lit by a work light."
+   },
+   {
+    "file": "party-white-pie-whole.jpg",
+    "alt": "A whole white pie in a foil pan on the table: melted cheese, roasted mushrooms, grated cheese on top, a charred, blistered crust."
+   },
+   {
+    "file": "party-flatbreads-table.jpg",
+    "alt": "Baked flatbreads lined up on the prep table outdoors, bowls of toppings behind, snow on the ground."
+   },
+   {
+    "file": "party-setup-wide.jpg",
+    "alt": "The whole setup outdoors: the prep table and two black ovens on a cart, snow, bare trees and a house behind."
+   },
+   {
+    "file": "party-pie-inside.jpg",
+    "alt": "A man in an apron and cap carries a pie in through the sliding door, past two people at the table."
+   },
+   {
+    "file": "party-kids-table.jpg",
+    "alt": "Kids gathered at the table, seen from behind, one looking back at the camera."
+   },
+   {
+    "file": "party-guests-talking.jpg",
+    "alt": "Two men talk at the counter beside a tabletop grill and a board of cheese."
+   }
+  ],
+  "rows": [
+   1,
+   3,
+   3
+  ],
+  "tags": [
+   "pizza party",
+   "petoskey"
+  ]
+ },
+ {
   "slug": "verdict",
   "date": "2026-11-15",
-  "title": "verdict",
+  "title": "verdict, grayling, michigan",
   "big": "hot honey pepperoni margherita: The \"Royale with Cheese\"",
   "stamp": "winner",
   "body": [
@@ -27,7 +84,7 @@
  {
   "slug": "recipe-exploration",
   "date": "2026-11-15",
-  "title": "recipe exploration",
+  "title": "recipe exploration, grayling, michigan",
   "body": [
    "Dough in the cabin kitchen. Out to the oven on the deck. Back in for the next one. Repeat."
   ],
@@ -63,7 +120,7 @@
  {
   "slug": "research-at-deer-camp",
   "date": "2026-11-15",
-  "title": "deer camp, grayling MI",
+  "title": "deer camp, grayling, michigan",
   "body": [
    "We brought the Roccbox to work on some new recipes and get ready for launch. Chef Todd didn't disappoint with 72 hour dough, chili oil, and low moisture cheese of the Wisconsin cow gods on hand."
   ],
