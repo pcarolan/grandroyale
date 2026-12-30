@@ -13,7 +13,7 @@ export const SURVEY = {
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
-      options: ['A sit-down restaurant', 'At events', 'Delivery', 'Frozen'] },
+      options: ['A sit-down restaurant', 'At events', 'A food truck', 'Delivery', 'Frozen'] },
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
       // once the answers are in, these go straight to the party page; anything else gets the thank-you
       then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
