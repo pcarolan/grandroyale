@@ -90,14 +90,14 @@
       <label class="ask" for="a1"><span class="n">1.</span> What would you change or like to see different about our pizza?</label>
       <textarea id="a1" name="a1" rows="4" maxlength="1000"></textarea>
     </div>
-    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-then="Yes|Maybe">
-      <legend><span class="n">2.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
-      <div class="picks one"><label class="pick"><input type="radio" name="a2" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a2" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a2" value="No"><span>No</span></label></div>
+    <fieldset class="q" data-q="Realistically, no BS: how would you want to enjoy our pizza?" aria-describedby="h2">
+      <legend><span class="n">2.</span> Realistically, no BS: how would you want to enjoy our pizza?</legend>
+      <p class="hint" id="h2">Only check what you'd actually do.</p>
+      <div class="picks many"><label class="pick"><input type="checkbox" name="a2" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a2" value="At events"><span>At events</span></label><label class="pick"><input type="checkbox" name="a2" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a2" value="Frozen"><span>Frozen</span></label></div>
     </fieldset>
-    <fieldset class="q" data-q="Realistically, no BS: how would you want to enjoy our pizza?" aria-describedby="h3">
-      <legend><span class="n">3.</span> Realistically, no BS: how would you want to enjoy our pizza?</legend>
-      <p class="hint" id="h3">Only check what you'd actually do.</p>
-      <div class="picks many"><label class="pick"><input type="checkbox" name="a3" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a3" value="At events"><span>At events</span></label><label class="pick"><input type="checkbox" name="a3" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a3" value="Frozen"><span>Frozen</span></label></div>
+    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-then="Yes|Maybe" data-go="Yes">
+      <legend><span class="n">3.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
+      <div class="picks one"><label class="pick"><input type="radio" name="a3" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a3" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a3" value="No"><span>No</span></label></div>
     </fieldset>
     <p class="error" id="survey-error" role="alert" hidden></p>
     <button type="submit">Send it</button>
@@ -105,7 +105,7 @@
   <div class="success" id="survey-success" hidden>
     <h2 tabindex="-1">Got it. Thank you.</h2>
     <p>That helps us figure out what to do next.</p>
-    <div id="then2" hidden><p>Know someone with a party coming up? We'd like to hear about it.</p><a class="go" href="/party/?src=survey">Tell us about the party</a></div>
+    <div id="then3" hidden><p>Know someone with a party coming up? We'd like to hear about it.</p><a class="go" href="/party/?src=survey">Tell us about the party</a></div>
   </div>
 </div>
 

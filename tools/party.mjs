@@ -1,4 +1,4 @@
-// party/index.html: ask us about a pizza party or event. The survey's question 2 leads here, and so does the menu
+// party/index.html: ask us about a pizza party or event. A Yes to the survey's party question lands here, and so does the menu
 // scrap on the wall. Posts form=party to the same Apps Script, into the Sheet's "parties" tab.
 // No prices, dates or contact details here until Pat and Todd settle them.
 import { cardPage } from './survey.mjs';

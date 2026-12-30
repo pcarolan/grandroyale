@@ -21,10 +21,12 @@ test('party/index.html is current (node build.mjs) and on the same wall', () => 
   assert.deepEqual(required, ['name', 'email']);
 });
 
-test('the way in: the survey after a Yes or Maybe, and the menu scrap on the wall', () => {
+test('the way in: the survey (Yes goes straight there, Maybe gets a link), and the menu scrap on the wall', () => {
   const s = read('survey/index.html');
-  assert.match(s, /data-then="Yes\|Maybe"/);
-  assert.match(s, /<div id="then2" hidden>.*href="\/party\/\?src=survey"/);
+  assert.match(s, /data-then="Yes\|Maybe" data-go="Yes"/);
+  assert.match(s, /<div id="then3" hidden>.*href="\/party\/\?src=survey"/);
+  const js = read('assets/survey.js');
+  assert.ok(js.indexOf('location.assign(go)') > js.indexOf('await fetch(endpoint'), 'answers are sent before the page changes');
   assert.match(read('index.html'), /<a href="party\/">your party \.+ ask us<\/a>/);
 });
 

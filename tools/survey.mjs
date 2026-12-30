@@ -12,11 +12,11 @@ export const SURVEY = {
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
-    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
-      // after sending, Yes and Maybe get a way to ask us about it
-      then: { on: ['Yes', 'Maybe'], text: "Know someone with a party coming up? We'd like to hear about it.", link: 'Tell us about the party', href: '/party/?src=survey' } },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Only check what you'd actually do.",
       options: ['A sit-down restaurant', 'At events', 'Delivery', 'Frozen'] },
+    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
+      // once the answers are in: `go` answers land straight on the party page, `on` answers get the link under the thank-you
+      then: { go: ['Yes'], on: ['Yes', 'Maybe'], text: "Know someone with a party coming up? We'd like to hear about it.", link: 'Tell us about the party', href: '/party/?src=survey' } },
   ],
   thanks: ['Got it. Thank you.', 'That helps us figure out what to do next.'],
 };
@@ -92,7 +92,7 @@ function question({ type, q, hint, options, then }, i) {
       <textarea id="a${n}" name="a${n}" rows="4" maxlength="1000"${by}></textarea>
     </div>`;
   }
-  const go = then ? ` data-then="${esc(then.on.join('|'))}"` : '';
+  const go = then ? ` data-then="${esc(then.on.join('|'))}" data-go="${esc(then.go.join('|'))}"` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
   return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>

@@ -49,13 +49,23 @@ if (form) {
       return showError(MSG.network);
     }
 
-    // Yes or Maybe to "know anyone who wants a pizza party?" gets the way to ask us about one
+    // The answers are in. Maybe to "know anyone who wants a pizza party?" gets a link to the party page under the
+    // thank-you; Yes goes straight there (where the browser keeps this page, Back shows the thank-you, not a stuck button).
+    let go = '';
     form.querySelectorAll('.q').forEach((q, i) => {
       const next = document.getElementById(`then${i + 1}`);
-      if (next) next.hidden = !(q.dataset.then || '').split('|').includes(body.get(`a${i + 1}`));
+      if (!next) return;
+      const said = (list) => (list || '').split('|').includes(body.get(`a${i + 1}`));
+      next.hidden = !said(q.dataset.then);
+      if (said(q.dataset.go)) go = next.querySelector('a').href;
     });
-    form.hidden = true;
-    success.hidden = false;
+    const thank = () => { form.hidden = true; success.hidden = false; };
+    if (go) {
+      addEventListener('pagehide', thank, { once: true });
+      location.assign(go);
+      return;
+    }
+    thank();
     success.querySelector('h2').focus();
   });
 }
