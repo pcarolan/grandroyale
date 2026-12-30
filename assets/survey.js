@@ -49,8 +49,20 @@ if (form) {
       return showError(MSG.network);
     }
 
-    form.hidden = true;
-    success.hidden = false;
+    // The answers are in. Yes or Maybe to "know anyone who wants a pizza party?" goes straight to the party page
+    // (where the browser keeps this page, Back shows the thank-you, not a stuck button).
+    let go = '';
+    form.querySelectorAll('.q[data-go]').forEach((q) => {
+      const picked = q.querySelector('input:checked');
+      if (picked && q.dataset.go.split('|').includes(picked.value)) go = q.dataset.href;
+    });
+    const thank = () => { form.hidden = true; success.hidden = false; };
+    if (go) {
+      addEventListener('pagehide', thank, { once: true });
+      location.assign(go);
+      return;
+    }
+    thank();
     success.querySelector('h2').focus();
   });
 }

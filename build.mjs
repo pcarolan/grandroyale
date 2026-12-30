@@ -40,3 +40,9 @@ const { surveyHTML } = await import('./tools/survey.mjs');
 mkdirSync('survey', { recursive: true });
 writeFileSync('survey/index.html', surveyHTML());
 console.log('wrote survey/index.html');
+
+// ask us about a pizza party or event; inquiries go to the Sheet's "parties" tab (tools/party.mjs)
+const { partyHTML } = await import('./tools/party.mjs');
+mkdirSync('party', { recursive: true });
+writeFileSync('party/index.html', partyHTML());
+console.log('wrote party/index.html');

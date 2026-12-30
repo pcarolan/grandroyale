@@ -21,6 +21,7 @@ nothing is allowed to overlap it.
 | `assets/` | Sign-up form: `config.js` (endpoint), `signup.js`, `phone.js`. |
 | `cook/index.html`, `assets/lead.js` | The page for bar owners: a free pop up at their bar, and a sign-up that writes to the Sheet's `leads` tab (`backend/README.md`). Written by `node build.mjs` from `tools/pages.mjs` (`cookHTML`). |
 | `survey/index.html`, `assets/survey.js` | Three questions for blog readers; answers go to the Sheet's `survey` tab. Reword or swap a question in `tools/survey.mjs` and run `node build.mjs`. `/survey/?src=blog` records where the link was. |
+| `party/index.html`, `assets/party.js` | Ask us about a pizza party or event; inquiries go to the Sheet's `parties` tab. Yes or Maybe to the survey's party question goes straight there, and the MENU scrap on the wall links there too. Written from `tools/party.mjs`. |
 | `credits.html`, `404.html` | Thank-you note with every photo's credit, and the not-found page; written by `node build.mjs` from `tools/pages.mjs`. |
 | `scraps/` | The slice tip cut from Cecilia's sketch for 404.html by `node tools/scraps.mjs` (the wall itself shows each photo once); a stand-in until the scans in `TODO-scans.md` arrive. |
 

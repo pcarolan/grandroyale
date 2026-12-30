@@ -14,7 +14,9 @@ export const SURVEY = {
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
       options: ['A sit-down restaurant', 'At events', 'Delivery', 'Frozen'] },
-    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'] },
+    { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
+      // once the answers are in, these go straight to the party page; anything else gets the thank-you
+      then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
   ],
   thanks: ['Got it. Thank you.', 'That helps us figure out what to do next.'],
 };
@@ -79,7 +81,7 @@ ${body}
 </html>
 `;
 
-function question({ type, q, hint, options }, i) {
+function question({ type, q, hint, options, then }, i) {
   const n = i + 1, num = `<span class="n">${n}.</span> `;
   const small = hint ? `\n      <p class="hint" id="h${n}">${esc(hint)}</p>` : '';
   const by = hint ? ` aria-describedby="h${n}"` : '';
@@ -89,9 +91,10 @@ function question({ type, q, hint, options }, i) {
       <textarea id="a${n}" name="a${n}" rows="4" maxlength="1000"${by}></textarea>
     </div>`;
   }
+  const go = then ? ` data-go="${esc(then.go.join('|'))}" data-href="${esc(then.href)}"` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
-  return `    <fieldset class="q" data-q="${esc(q)}"${by}>
+  return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>
       <legend>${num}${esc(q)}</legend>${small}
       <div class="picks ${type}">${picks}</div>
     </fieldset>`;
