@@ -1,11 +1,7 @@
-import { normalizePhone } from './phone.js';
-
 // The survey at /survey (tools/survey.mjs). Posts to the same Apps Script as the SMS card, with form=survey;
 // Code.gs writes one row per answer to the Sheet's "survey" tab. Each question's words go along with its answer.
 const MSG = {
   empty: 'Answer at least one. Any one.',
-  email: "That email doesn't look right. One more try.",
-  phone: "That's not ten digits. Try again, we'll wait.",
   offline: "Our phone isn't plugged in yet. Come back in a day.",
   network: "Didn't go through. Bad signal or bad luck; try once more.",
 };
@@ -14,23 +10,10 @@ const form = document.getElementById('survey');
 const error = document.getElementById('survey-error');
 const success = document.getElementById('survey-success');
 
-// the name, email and number sit at the top, so what's wrong with them is said there, not down by the button
-const contactError = document.getElementById('contact-error');
-
-function clearError() {
-  for (const el of [error, contactError]) { el.hidden = true; el.textContent = ''; }
-  for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
-}
-function showError(text, field) {
-  clearError();
-  const at = field ? contactError : error;
-  at.textContent = text;
-  at.hidden = false;
-  if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
-}
+const showError = (text) => { error.textContent = text; error.hidden = false; };
 
 if (form) {
-  form.addEventListener('input', clearError);
+  form.addEventListener('input', () => { error.hidden = true; error.textContent = ''; });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -50,13 +33,8 @@ if (form) {
     });
     if (!answered) return showError(MSG.empty);
 
-    const el = form.elements;
-    // all three are optional; one that's typed has to look right (the same email rule as Code.gs)
-    const typed = el.phone.value.trim();
-    const who = { name: el.name.value.trim(), email: el.email.value.trim(), phone: typed ? normalizePhone(typed) || '' : '' };
-    if (who.email && !/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(who.email)) return showError(MSG.email, el.email);
-    if (typed && !who.phone) return showError(MSG.phone, el.phone);
-    for (const k of Object.keys(who)) body.set(k, who[k]);
+    const name = form.elements.name.value.trim(); // optional
+    body.set('name', name);
 
     const endpoint = (window.GR_CONFIG && window.GR_CONFIG.FORM_ENDPOINT) || '';
     if (!endpoint) return showError(MSG.offline);
@@ -83,8 +61,8 @@ if (form) {
     });
     const thank = () => { form.hidden = true; success.hidden = false; };
     if (go) {
-      // the party page fills these in, so nobody types them twice
-      try { if (who.name || who.email || who.phone) sessionStorage.setItem('gr-contact', JSON.stringify(who)); } catch (err) { /* then they type them */ }
+      // the party page fills this in, so nobody types it twice
+      try { if (name) sessionStorage.setItem('gr-contact', JSON.stringify({ name })); } catch (err) { /* then they type it */ }
       addEventListener('pagehide', thank, { once: true });
       location.assign(go);
       return;

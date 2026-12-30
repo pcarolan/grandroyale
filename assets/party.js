@@ -26,7 +26,7 @@ if (form) {
   try {
     const who = JSON.parse(sessionStorage.getItem('gr-contact') || '{}');
     sessionStorage.removeItem('gr-contact');
-    for (const k of ['name', 'email', 'phone']) if (who[k] && !form.elements[k].value) form.elements[k].value = who[k];
+    if (who.name && !form.elements.name.value) form.elements.name.value = who.name;
   } catch (err) { /* an empty form is fine */ }
 
   form.addEventListener('input', () => { error.hidden = true; error.textContent = ''; });

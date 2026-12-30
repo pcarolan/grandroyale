@@ -5,13 +5,13 @@ import { WALL_CSS } from './pages.mjs';
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// type: text (a box), one (tap one), many (tick any). Code.gs has room for three questions, plus the contact fields.
+// type: text (a box), one (tap one), many (tick any). Code.gs has room for three questions, plus the name.
 export const SURVEY = {
   id: 'pizza-party-2026-12',
   title: 'Three questions about our pizza.',
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
-  // Patrick, 2026-12-30: name and contact info come first, and are optional for everyone
-  contact: { q: 'First, who are you?', hint: 'Optional, but it helps us get back to you.' },
+  // Patrick, 2026-12-30: one field on top, and it says it's optional
+  name: 'Name (optional)',
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
@@ -35,8 +35,9 @@ export const CARD_CSS = `
   .card h1, .card h2 { margin: 0 0 10px; font: 900 34px/1 "Arial Black", Arial, sans-serif; letter-spacing: -.01em; }
   .card h1:focus, .card h2:focus { outline: none; }
   .card .intro { margin: 0 0 26px; font-size: 17px; font-weight: 700; }
+  .f { margin: 0 0 30px; }
   .q { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
-  .q legend, .q .ask, .contact legend, .contact .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
+  .q legend, .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
   .q .n { color: var(--red); }
   .hint { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
   .card input[type="text"], .card input[type="email"], .card input[type="tel"], .card textarea { display: block; width: 100%; min-height: 50px; padding: 10px 12px; font: 700 18px/1.3 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; }
@@ -54,9 +55,6 @@ export const CARD_CSS = `
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
-  .contact { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
-  .contact .f { margin: 0 0 14px; }
-  .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }
@@ -106,16 +104,6 @@ function question({ type, q, hint, options, then }, i) {
     </fieldset>`;
 }
 
-const field = (id, label, attrs) => `<p class="f"><label class="ask" for="${id}">${label}</label><input id="${id}" name="${id}" aria-describedby="contact-error" ${attrs}></p>`;
-const contactHTML = ({ q, hint }) => `    <fieldset class="contact">
-      <legend>${esc(q)}</legend>
-      <p class="hint">${esc(hint)}</p>
-      ${field('name', 'Your name', 'type="text" autocomplete="name"')}
-      ${field('email', 'Your email', 'type="email" autocomplete="email" inputmode="email"')}
-      ${field('phone', 'Your number', 'type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"')}
-      <p class="error" id="contact-error" role="alert" hidden></p>
-    </fieldset>`;
-
 export function surveyHTML(s = SURVEY) {
   const body = `
 <div class="scrap card">
@@ -124,7 +112,7 @@ export function surveyHTML(s = SURVEY) {
     <h1>${esc(s.title)}</h1>
     <p class="intro">${esc(s.intro)}</p>
     <p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
-${contactHTML(s.contact)}
+    <p class="f"><label class="ask" for="name">${esc(s.name)}</label><input id="name" name="name" type="text" autocomplete="name" maxlength="100"></p>
 ${s.questions.map(question).join('\n')}
     <p class="error" id="survey-error" role="alert" hidden></p>
     <button type="submit">Send it</button>
@@ -135,7 +123,7 @@ ${s.questions.map(question).join('\n')}
   </div>
 </div>
 `;
-  const desc = 'A few quick questions about our pizza.';
+  const desc = 'Three quick questions about our pizza.';
   const head = `<meta name="description" content="${desc}">
 <link rel="canonical" href="https://grandroyalepizza.com/survey/">
 <meta property="og:type" content="website">

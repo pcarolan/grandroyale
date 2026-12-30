@@ -13,11 +13,10 @@
  *   Appends one row per sign-up, Lead Status "New". Only last_name and email are required.
  *
  * Survey on /survey (form=survey), into the "survey" tab (made on the first answer if it isn't there):
- *   form=survey&survey=<id>&q1=<the question>&a1=<the answer>&q2=...&a2=...&q3=...&a3=...&source=...
- *   &name=...&email=...&phone=<+1XXXXXXXXXX>   (optional, each may be empty)
+ *   form=survey&survey=<id>&q1=<the question>&a1=<the answer>&q2=...&a2=...&q3=...&a3=...&source=...&name=<optional>
  *   &website=<honeypot, must be empty>
  *   Appends one row per person, each question next to its answer, so rewording a question needs no change here.
- *   At least one answer is required. Nothing is copied to the SMS list.
+ *   At least one answer is required. The name may be empty; no phone or email is asked for.
  *
  * Party or event inquiry on /party, and the homepage card, which sends only a phone (form=party), into the "parties" tab (made on the first inquiry if it isn't there):
  *   form=party&name=...&email=...&phone=<+1XXXXXXXXXX>&when=...&people=...&town=...&details=...&source=...
@@ -32,8 +31,7 @@ var LEADS_TAB = 'leads';
 var SURVEY_TAB = 'survey';
 var SURVEY_QUESTIONS = 3;
 var SURVEY_HEADER = ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source',
-  'name', 'email', 'phone']; // new columns go at the end, so rows already saved keep their places
-var EMAIL = /^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/; // and never the start of a formula
+  'name']; // new columns go at the end, so rows already saved keep their places
 var PARTIES_TAB = 'parties';
 var PARTIES_HEADER = ['timestamp', 'status', 'name', 'email', 'phone', 'when', 'people', 'town', 'details', 'source'];
 
@@ -133,10 +131,7 @@ function survey_(p) {
     row.push(text_(p['q' + i], 200), answer);
   }
   if (!answered) return json_({ ok: false, error: 'answer_required' });
-  var email = String(p.email || '').trim().slice(0, 200), phone = String(p.phone || '').trim();
-  if (email && !EMAIL.test(email)) return json_({ ok: false, error: 'invalid_email' });
-  if (phone && !/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
-  row.push(text_(p.source || 'survey-page', 64), text_(p.name, 100), email, phone);
+  row.push(text_(p.source || 'survey-page', 64), text_(p.name, 100));
   return addRow_(SURVEY_TAB, SURVEY_HEADER, row);
 }
 
@@ -145,7 +140,7 @@ function party_(p) {
 
   var name = text_(p.name, 100), email = String(p.email || '').trim().slice(0, 200), phone = String(p.phone || '').trim();
   if (!email && !phone) return json_({ ok: false, error: 'email_or_phone_required' });
-  if (email && !EMAIL.test(email)) return json_({ ok: false, error: 'invalid_email' });
+  if (email && !/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid_email' });
   if (phone && !/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
   return addRow_(PARTIES_TAB, PARTIES_HEADER, [new Date(), 'New', name, email, phone, text_(p.when, 200), text_(p.people, 100),
     text_(p.town, 100), text_(p.details, 1000), text_(p.source || 'party-page', 64)]);
