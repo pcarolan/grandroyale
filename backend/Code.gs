@@ -14,7 +14,7 @@
  *
  * Survey on /survey (form=survey), into the "survey" tab (made on the first answer if it isn't there):
  *   form=survey&survey=<id>&q1=<the question>&a1=<the answer>&q2=...&a2=...&q3=...&a3=...&q4=...&a4=...&source=...
- *   &name=...&email=...&phone=<+1XXXXXXXXXX>   (only from people who want to be involved or invest)
+ *   &name=...&email=...&phone=<+1XXXXXXXXXX>   (each may be empty; the page asks for them first)
  *   &website=<honeypot, must be empty>
  *   Appends one row per person, each question next to its answer, so rewording a question needs no change here.
  *   At least one answer is required. Nothing is copied to the SMS list.

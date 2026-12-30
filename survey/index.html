@@ -49,7 +49,7 @@
   .card h1:focus, .card h2:focus { outline: none; }
   .card .intro { margin: 0 0 26px; font-size: 17px; font-weight: 700; }
   .q { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
-  .q legend, .q .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
+  .q legend, .q .ask, .contact legend, .contact .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
   .q .n { color: var(--red); }
   .hint { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
   .card input[type="text"], .card input[type="email"], .card input[type="tel"], .card textarea { display: block; width: 100%; min-height: 50px; padding: 10px 12px; font: 700 18px/1.3 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; }
@@ -57,7 +57,7 @@
   .card input:focus, .card textarea:focus, .card button:focus-visible, .card a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
   .card [aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
   .picks { display: flex; gap: 8px; }
-  .picks.many, .picks.stack { flex-direction: column; }
+  .picks.many { flex-direction: column; }
   .pick { flex: 1 1 0; position: relative; cursor: pointer; font-weight: 700; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
@@ -67,7 +67,7 @@
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
-  .contact { margin-top: 18px; }
+  .contact { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
   .contact .f { margin: 0 0 14px; }
   .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -89,6 +89,14 @@
     <h1>Four questions about our pizza.</h1>
     <p class="intro">Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.</p>
     <p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+    <fieldset class="contact">
+      <legend>First, who are you?</legend>
+      <p class="hint">Optional, but it helps us get back to you.</p>
+      <p class="f"><label class="ask" for="name">Your name</label><input id="name" name="name" aria-describedby="contact-error" type="text" autocomplete="name"></p>
+      <p class="f"><label class="ask" for="email">Your email</label><input id="email" name="email" aria-describedby="contact-error" type="email" autocomplete="email" inputmode="email"></p>
+      <p class="f"><label class="ask" for="phone">Your number</label><input id="phone" name="phone" aria-describedby="contact-error" type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"></p>
+      <p class="error" id="contact-error" role="alert" hidden></p>
+    </fieldset>
     <div class="q" data-q="What would you change or like to see different about our pizza?">
       <label class="ask" for="a1"><span class="n">1.</span> What would you change or like to see different about our pizza?</label>
       <textarea id="a1" name="a1" rows="4" maxlength="1000"></textarea>
@@ -98,19 +106,14 @@
       <p class="hint" id="h2">Check as many as you want, but only what you'd actually do.</p>
       <div class="picks many"><label class="pick"><input type="checkbox" name="a2" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a2" value="At events: weddings, festivals, farmers markets"><span>At events: weddings, festivals, farmers markets</span></label><label class="pick"><input type="checkbox" name="a2" value="A food truck"><span>A food truck</span></label><label class="pick"><input type="checkbox" name="a2" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a2" value="Frozen"><span>Frozen</span></label></div>
     </fieldset>
-    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-go="Yes|Maybe" data-href="/party/?src=survey">
-      <legend><span class="n">3.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
-      <div class="picks one"><label class="pick"><input type="radio" name="a3" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a3" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a3" value="No"><span>No</span></label></div>
+    <fieldset class="q" data-q="Would you like to be involved in the business, or invest in it?" data-needs="Yes" aria-describedby="h3">
+      <legend><span class="n">3.</span> Would you like to be involved in the business, or invest in it?</legend>
+      <p class="hint" id="h3">If yes, leave your name and an email or number up top.</p>
+      <div class="picks one"><label class="pick"><input type="radio" name="a3" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a3" value="No"><span>No</span></label></div>
     </fieldset>
-    <fieldset class="q" data-q="Would you like to be involved in the business, or invest in it?">
-      <legend><span class="n">4.</span> Would you like to be involved in the business, or invest in it?</legend>
-      <div class="picks one stack"><label class="pick"><input type="radio" name="a4" value="Get involved"><span>Get involved</span></label><label class="pick"><input type="radio" name="a4" value="Invest"><span>Invest</span></label><label class="pick"><input type="radio" name="a4" value="Both"><span>Both</span></label><label class="pick"><input type="radio" name="a4" value="No"><span>No</span></label></div>
-      <div class="contact" data-on="Get involved|Invest|Both" hidden>
-        <p class="hint">Leave your name and a way to reach you. An email or a number is enough.</p>
-        <p class="f"><label class="ask" for="name">Your name</label><input id="name" name="name" aria-describedby="survey-error" type="text" autocomplete="name"></p>
-        <p class="f"><label class="ask" for="email">Your email</label><input id="email" name="email" aria-describedby="survey-error" type="email" autocomplete="email" inputmode="email"></p>
-        <p class="f"><label class="ask" for="phone">Or your number</label><input id="phone" name="phone" aria-describedby="survey-error" type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"></p>
-      </div>
+    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-go="Yes|Maybe" data-href="/party/?src=survey">
+      <legend><span class="n">4.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
+      <div class="picks one"><label class="pick"><input type="radio" name="a4" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a4" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a4" value="No"><span>No</span></label></div>
     </fieldset>
     <p class="error" id="survey-error" role="alert" hidden></p>
     <button type="submit">Send it</button>

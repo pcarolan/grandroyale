@@ -16,31 +16,29 @@ const form = document.getElementById('survey');
 const error = document.getElementById('survey-error');
 const success = document.getElementById('survey-success');
 
+// the name, email and number sit at the top, so what's wrong with them is said there, not down by the button
+const contactError = document.getElementById('contact-error');
+
 function clearError() {
-  error.hidden = true;
-  error.textContent = '';
+  for (const el of [error, contactError]) { el.hidden = true; el.textContent = ''; }
   for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
 }
 function showError(text, field) {
   clearError();
-  error.textContent = text;
-  error.hidden = false;
+  const at = field ? contactError : error;
+  at.textContent = text;
+  at.hidden = false;
   if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
 }
 
 if (form) {
   form.addEventListener('input', clearError);
 
-  // "get involved" or "invest" opens the name, email and number under it; "No" closes them and nothing in them is sent
-  const contact = form.querySelector('.contact');
-  const wanted = () => {
-    const picked = contact && contact.closest('.q').querySelector('input:checked');
-    return !!picked && contact.dataset.on.split('|').includes(picked.value);
-  };
-  if (contact) {
-    contact.hidden = !wanted();
-    contact.closest('.q').addEventListener('change', () => { contact.hidden = !wanted(); });
-  }
+  // did someone pick an answer that needs their name and a way to reach them?
+  const needed = () => [...form.querySelectorAll('.q[data-needs]')].some((q) => {
+    const picked = q.querySelector('input:checked');
+    return !!picked && q.dataset.needs.split('|').includes(picked.value);
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -61,17 +59,12 @@ if (form) {
     if (!answered) return showError(MSG.empty);
 
     const el = form.elements;
-    const who = { name: '', email: '', phone: '' };
-    if (wanted()) {
-      const typed = el.phone.value.trim();
-      who.name = el.name.value.trim();
-      who.email = el.email.value.trim();
-      who.phone = typed ? normalizePhone(typed) || '' : '';
-      if (!who.name) return showError(MSG.name, el.name);
-      if (!who.email && !typed) return showError(MSG.reach, el.email);
-      if (who.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who.email)) return showError(MSG.email, el.email);
-      if (typed && !who.phone) return showError(MSG.phone, el.phone);
-    }
+    const typed = el.phone.value.trim();
+    const who = { name: el.name.value.trim(), email: el.email.value.trim(), phone: typed ? normalizePhone(typed) || '' : '' };
+    if (needed() && !who.name) return showError(MSG.name, el.name);
+    if (needed() && !who.email && !typed) return showError(MSG.reach, el.email);
+    if (who.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who.email)) return showError(MSG.email, el.email);
+    if (typed && !who.phone) return showError(MSG.phone, el.phone);
     for (const k of Object.keys(who)) body.set(k, who[k]);
 
     const endpoint = (window.GR_CONFIG && window.GR_CONFIG.FORM_ENDPOINT) || '';
@@ -100,7 +93,7 @@ if (form) {
     const thank = () => { form.hidden = true; success.hidden = false; };
     if (go) {
       // the party page fills these in, so nobody types them twice
-      try { if (who.name) sessionStorage.setItem('gr-contact', JSON.stringify(who)); } catch (err) { /* then they type them */ }
+      try { if (who.name || who.email || who.phone) sessionStorage.setItem('gr-contact', JSON.stringify(who)); } catch (err) { /* then they type them */ }
       addEventListener('pagehide', thank, { once: true });
       location.assign(go);
       return;

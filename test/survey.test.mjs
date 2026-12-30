@@ -24,13 +24,16 @@ test("Patrick's four questions, in order; the heading counts them", () => {
   assert.deepEqual(SURVEY.questions.map((q) => [q.type, q.q]), [
     ['text', 'What would you change or like to see different about our pizza?'],
     ['many', 'Realistically, no BS: how would you want to enjoy our pizza?'],
-    ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
     ['one', 'Would you like to be involved in the business, or invest in it?'],
+    ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
   ]);
   assert.match(SURVEY.title, /^Four questions/);
   assert.equal((p.match(/class="q"/g) || []).length, 4);
   assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen']);
-  assert.match(p, /<div class="contact" data-on="Get involved\|Invest\|Both" hidden>[\s\S]*name="name"[\s\S]*name="email"[\s\S]*name="phone"/, 'contact fields stay shut until someone wants in');
+  assert.ok(p.indexOf('class="contact"') > 0 && p.indexOf('class="contact"') < p.indexOf('class="q"'), 'name and contact info come first');
+  assert.match(p, /class="contact">[\s\S]*name="name"[\s\S]*name="email"[\s\S]*name="phone"/);
+  assert.deepEqual([...p.matchAll(/name="a3" value="([^"]+)"/g)].map((m) => m[1]), ['Yes', 'No']);
+  assert.match(p, /data-q="Would you like[^"]*" data-needs="Yes"/);
   assert.doesNotMatch(p, /\$\d|\bequity\b|\bshares\b|\breturns\b/i, 'interest only: no offer, amounts or terms');
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');
 });

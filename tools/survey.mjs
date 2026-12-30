@@ -10,17 +10,18 @@ export const SURVEY = {
   id: 'pizza-party-2026-12',
   title: 'Four questions about our pizza.',
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
+  // Patrick, 2026-12-30: name and contact info come first. Optional, unless an answer below needs them
+  contact: { q: 'First, who are you?', hint: 'Optional, but it helps us get back to you.' },
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
       options: ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen'] },
+    // interest only: no offer, amounts, terms or returns on this page. A Yes needs the name and contact details up top
+    { type: 'one', q: 'Would you like to be involved in the business, or invest in it?', options: ['Yes', 'No'], needs: ['Yes'],
+      hint: 'If yes, leave your name and an email or number up top.' },
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
       // once the answers are in, these go straight to the party page; anything else gets the thank-you
       then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
-    // interest only: no offer, amounts, terms or returns on this page
-    { type: 'one', q: 'Would you like to be involved in the business, or invest in it?', options: ['Get involved', 'Invest', 'Both', 'No'],
-      // these answers open the contact fields: a name, and an email or a phone number
-      contact: { on: ['Get involved', 'Invest', 'Both'], hint: 'Leave your name and a way to reach you. An email or a number is enough.' } },
   ],
   thanks: ['Got it. Thank you.', 'That helps us figure out what to do next.'],
 };
@@ -38,7 +39,7 @@ export const CARD_CSS = `
   .card h1:focus, .card h2:focus { outline: none; }
   .card .intro { margin: 0 0 26px; font-size: 17px; font-weight: 700; }
   .q { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
-  .q legend, .q .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
+  .q legend, .q .ask, .contact legend, .contact .ask { display: block; padding: 0; margin: 0 0 10px; font: 900 20px/1.2 "Arial Black", Arial, sans-serif; }
   .q .n { color: var(--red); }
   .hint { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
   .card input[type="text"], .card input[type="email"], .card input[type="tel"], .card textarea { display: block; width: 100%; min-height: 50px; padding: 10px 12px; font: 700 18px/1.3 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; }
@@ -46,7 +47,7 @@ export const CARD_CSS = `
   .card input:focus, .card textarea:focus, .card button:focus-visible, .card a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
   .card [aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
   .picks { display: flex; gap: 8px; }
-  .picks.many, .picks.stack { flex-direction: column; }
+  .picks.many { flex-direction: column; }
   .pick { flex: 1 1 0; position: relative; cursor: pointer; font-weight: 700; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
@@ -56,7 +57,7 @@ export const CARD_CSS = `
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
-  .contact { margin-top: 18px; }
+  .contact { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
   .contact .f { margin: 0 0 14px; }
   .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -89,7 +90,7 @@ ${body}
 </html>
 `;
 
-function question({ type, q, hint, options, then, contact }, i) {
+function question({ type, q, hint, options, then, needs }, i) {
   const n = i + 1, num = `<span class="n">${n}.</span> `;
   const small = hint ? `\n      <p class="hint" id="h${n}">${esc(hint)}</p>` : '';
   const by = hint ? ` aria-describedby="h${n}"` : '';
@@ -100,21 +101,24 @@ function question({ type, q, hint, options, then, contact }, i) {
     </div>`;
   }
   const go = then ? ` data-go="${esc(then.go.join('|'))}" data-href="${esc(then.href)}"` : '';
-  const f = (id, label, attrs) => `<p class="f"><label class="ask" for="${id}">${label}</label><input id="${id}" name="${id}" aria-describedby="survey-error" ${attrs}></p>`;
-  const who = contact ? `
-      <div class="contact" data-on="${esc(contact.on.join('|'))}" hidden>
-        <p class="hint">${esc(contact.hint)}</p>
-        ${f('name', 'Your name', 'type="text" autocomplete="name"')}
-        ${f('email', 'Your email', 'type="email" autocomplete="email" inputmode="email"')}
-        ${f('phone', 'Or your number', 'type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"')}
-      </div>` : '';
+  const need = needs ? ` data-needs="${esc(needs.join('|'))}"` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
-  return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>
+  return `    <fieldset class="q" data-q="${esc(q)}"${go}${need}${by}>
       <legend>${num}${esc(q)}</legend>${small}
-      <div class="picks ${type}${options.length > 3 && type === 'one' ? ' stack' : ''}">${picks}</div>${who}
+      <div class="picks ${type}">${picks}</div>
     </fieldset>`;
 }
+
+const field = (id, label, attrs) => `<p class="f"><label class="ask" for="${id}">${label}</label><input id="${id}" name="${id}" aria-describedby="contact-error" ${attrs}></p>`;
+const contactHTML = ({ q, hint }) => `    <fieldset class="contact">
+      <legend>${esc(q)}</legend>
+      <p class="hint">${esc(hint)}</p>
+      ${field('name', 'Your name', 'type="text" autocomplete="name"')}
+      ${field('email', 'Your email', 'type="email" autocomplete="email" inputmode="email"')}
+      ${field('phone', 'Your number', 'type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"')}
+      <p class="error" id="contact-error" role="alert" hidden></p>
+    </fieldset>`;
 
 export function surveyHTML(s = SURVEY) {
   const body = `
@@ -124,6 +128,7 @@ export function surveyHTML(s = SURVEY) {
     <h1>${esc(s.title)}</h1>
     <p class="intro">${esc(s.intro)}</p>
     <p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+${contactHTML(s.contact)}
 ${s.questions.map(question).join('\n')}
     <p class="error" id="survey-error" role="alert" hidden></p>
     <button type="submit">Send it</button>
