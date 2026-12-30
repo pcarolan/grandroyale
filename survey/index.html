@@ -70,7 +70,6 @@
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }
   .card button:disabled { opacity: .7; }
-  .card .go { display: block; padding: 17px 14px; font: 900 21px/1.1 "Arial Black", Arial, sans-serif; text-align: center; text-decoration: none; color: var(--paper); background: var(--red); transform: rotate(.5deg); }
   .success p { font-size: 18px; font-weight: 700; }
   .back { display: inline-block; margin: 40px 0 0 6vw; padding: 8px 12px; background: var(--paper); transform: rotate(1.5deg); font-weight: 700; }
   @media (max-width: 599px) { .card { padding: 28px 16px 22px; transform: none; } .card h1, .card h2 { font-size: 30px; } }
@@ -95,7 +94,7 @@
       <p class="hint" id="h2">Check as many as you want, but only what you'd actually do.</p>
       <div class="picks many"><label class="pick"><input type="checkbox" name="a2" value="A sit-down restaurant"><span>A sit-down restaurant</span></label><label class="pick"><input type="checkbox" name="a2" value="At events"><span>At events</span></label><label class="pick"><input type="checkbox" name="a2" value="Delivery"><span>Delivery</span></label><label class="pick"><input type="checkbox" name="a2" value="Frozen"><span>Frozen</span></label></div>
     </fieldset>
-    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-then="Yes|Maybe" data-go="Yes">
+    <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-go="Yes|Maybe" data-href="/party/?src=survey">
       <legend><span class="n">3.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
       <div class="picks one"><label class="pick"><input type="radio" name="a3" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a3" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a3" value="No"><span>No</span></label></div>
     </fieldset>
@@ -105,7 +104,6 @@
   <div class="success" id="survey-success" hidden>
     <h2 tabindex="-1">Got it. Thank you.</h2>
     <p>That helps us figure out what to do next.</p>
-    <div id="then3" hidden><p>Know someone with a party coming up? We'd like to hear about it.</p><a class="go" href="/party/?src=survey">Tell us about the party</a></div>
   </div>
 </div>
 
