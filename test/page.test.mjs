@@ -6,49 +6,17 @@ const root = new URL('../', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
-// ---- Sign-up form contract (assets/signup.js depends on these) ----
-test('has a tel input', () => assert.match(html, /<input[^>]*id="phone"[^>]*type="tel"/));
-test('form, error, success and number ids are present', () => {
-  for (const id of ['signup', 'phone', 'signup-error', 'signup-success', 'signup-number']) {
-    assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
-  }
-  assert.match(html, /<form[^>]*id="signup"/);
-  assert.match(html, /id="signup-success"[^>]*hidden[\s\S]*?<h3 tabindex="-1">/);
+// ---- The card: a way into the event form (Pat 2026-12-30: "just take them to the event sign up web form") ----
+const card = html.match(/<div id="card">[\s\S]*?\n  <\/div>/)?.[0] ?? '';
+test("the card says it in Patrick's words, and its one button goes to the event form", () => {
+  assert.match(card, /<p class="lede">If you're interested in having us for an event, get a hold of us\.<\/p>/);
+  assert.match(card, /<a class="tap" href="party\/\?src=homepage">Get a hold of us<\/a>/);
+  assert.equal((card.match(/<a\b/g) || []).length, 1);
+  assert.ok(existsSync(new URL('party/index.html', root)), 'the page it opens');
 });
-test('has the submit button with the right words', () => {
-  assert.match(html, /<button type="submit"[^>]*>Get a hold of us<\/button>/);
-  assert.doesNotMatch(html, /when they're hot/);
-});
-// _why crit (CRIT.md #2, bees-pyrm.2): the card talks like the person who wrote "PIZZA." on the flyer
-test('the card asks like a friend, not an intake form', () => {
-  assert.match(html, /<p class="lede">If you're interested in having us for an event, get a hold of us\.<\/p>/);
-  assert.match(html, /<label for="phone">your number<\/label>/);
-  assert.match(html, /placeholder="231 and the rest"/);
-  assert.doesNotMatch(html, /555-0199/, 'no fake phone number on a wall of true things');
-  assert.doesNotMatch(html, /next batch|Your phone number|Send us your number/);
-  assert.doesNotMatch(html, /Add your number|ready for pickup/);
-  assert.doesNotMatch(html, /Drop your number|pies are hot/);
-});
-test('success says "Got it" and is quiet: no list, no newsletter, no confetti', () => {
-  const ok = html.match(/<div class="success" id="signup-success" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.match(ok, /<h3 tabindex="-1">Got it\.<\/h3>/);
-  assert.match(ok, /<p>We'll get back to you at <strong id="signup-number"><\/strong> about your event\.<\/p>/);
-  assert.doesNotMatch(ok, /on the list|Yay|!/);
-  assert.doesNotMatch(ok, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, 'no emoji');
-});
-test("signup.js sends an event request, and nothing that signs anyone up for texts", () => {
-  const js = read('assets/signup.js');
-  assert.match(js, /form: 'party'/);
-  assert.match(js, /source: 'homepage'/);
-  assert.doesNotMatch(js, /consent:/);
+test('the card asks for nothing itself: no form, no number, no texts', () => {
+  assert.doesNotMatch(html, /<form\b|<input\b|type="tel"/);
   assert.doesNotMatch(html, /text you|text me|we'll text/i);
-});
-test('signup.js errors are said by a person', () => {
-  const js = read('assets/signup.js');
-  assert.match(js, /phone: "That's not ten digits\. Try again, we'll wait\."/);
-  assert.match(js, /offline: "Our phone isn't plugged in yet\. Come back in a day\."/);
-  assert.match(js, /network: "Didn't go through\. Bad signal or bad luck; try once more\."/);
-  assert.doesNotMatch(js, /Enter a 10-digit|555-0199|isn't connected yet|Check your connection/);
 });
 test('the meta description matches the card', () => {
   assert.match(html, /<meta name="description" content="[^"]*having us for an event\? Get a hold of us[^"]*">/);
@@ -60,18 +28,12 @@ test('has no STOP line and no fineprint', () => {
   assert.ok(!html.includes('By signing up you agree'));
   assert.ok(!/class="[^"]*\bfineprint\b/.test(html));
 });
-test('loads config.js and signup.js', () => {
-  assert.match(html, /<script[^>]*src="assets\/config\.js"/);
-  assert.match(html, /<script[^>]*src="assets\/signup\.js"/);
-});
-
 // ---- Page basics ----
 test('has a viewport meta', () => assert.match(html, /<meta name="viewport"/));
 test('has a title', () => assert.match(html, /<title>[^<]+<\/title>/));
 test('says coming soon', () => assert.match(html, /coming soon/i));
 test('never says hot (owner removed the word on 2026-09-30)', () => {
   assert.doesNotMatch(html.replace(/hot[ -]honey/gi, ''), /\bhot\b/i);   // except the hot honey pie's name, now in the blog on this page (Pat 2026-11-16)
-  assert.doesNotMatch(read('assets/signup.js'), /\bhot\b/i);
 });
 test('says Petoskey, MI', () => assert.ok(html.includes('Petoskey, MI')));
 test('names the owners', () => assert.ok(html.includes('Todd Webb + Pat Carolan')));
@@ -328,6 +290,4 @@ test('the card is a white mix tape insert; inputs stay cream', () => {
   const root = html.match(/:root\s*\{[^}]*\}/)?.[0] ?? '';
   assert.match(root, /--jcard:\s*#f8f6f0/i);
   assert.match(html.match(/#card\s*\{[^}]*\}/)?.[0] ?? '', /background:\s*var\(--jcard\)/);
-  assert.match(html.match(/#card input\s*\{[^}]*\}/)?.[0] ?? '', /background:\s*var\(--paper\)/);
-  assert.match(html.match(/#card \.error\s*\{[^}]*\}/)?.[0] ?? '', /border-left:\s*4px solid var\(--ink\)/);
 });
