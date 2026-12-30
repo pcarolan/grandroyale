@@ -13,8 +13,8 @@
  *   Appends one row per sign-up, Lead Status "New". Only last_name and email are required.
  *
  * Survey on /survey (form=survey), into the "survey" tab (made on the first answer if it isn't there):
- *   form=survey&survey=<id>&q1=<the question>&a1=<the answer>&q2=...&a2=...&q3=...&a3=...&q4=...&a4=...&source=...
- *   &name=...&email=...&phone=<+1XXXXXXXXXX>   (each may be empty; the page asks for them first)
+ *   form=survey&survey=<id>&q1=<the question>&a1=<the answer>&q2=...&a2=...&q3=...&a3=...&source=...
+ *   &name=...&email=...&phone=<+1XXXXXXXXXX>   (optional, each may be empty)
  *   &website=<honeypot, must be empty>
  *   Appends one row per person, each question next to its answer, so rewording a question needs no change here.
  *   At least one answer is required. Nothing is copied to the SMS list.
@@ -30,9 +30,9 @@ var SERVICE = 'grand-royale-signup';
 var SMS_TAB = 'sms';      // optional: if no tab has this name, the SMS list stays in the first tab, as before
 var LEADS_TAB = 'leads';
 var SURVEY_TAB = 'survey';
-var SURVEY_QUESTIONS = 4;
+var SURVEY_QUESTIONS = 3;
 var SURVEY_HEADER = ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source',
-  'question_4', 'answer_4', 'name', 'email', 'phone']; // new columns go at the end, so rows already saved keep their places
+  'name', 'email', 'phone']; // new columns go at the end, so rows already saved keep their places
 var EMAIL = /^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/; // and never the start of a formula
 var PARTIES_TAB = 'parties';
 var PARTIES_HEADER = ['timestamp', 'status', 'name', 'email', 'phone', 'when', 'people', 'town', 'details', 'source'];
@@ -126,17 +126,17 @@ function lead_(p) {
 function survey_(p) {
   if (String(p.website || '').trim()) return json_({ ok: true }); // the honeypot
 
-  var row = [new Date(), text_(p.survey, 64)], fourth = [], answered = false;
+  var row = [new Date(), text_(p.survey, 64)], answered = false;
   for (var i = 1; i <= SURVEY_QUESTIONS; i++) {
     var answer = text_(p['a' + i], 1000);
     if (answer) answered = true;
-    (i <= 3 ? row : fourth).push(text_(p['q' + i], 200), answer);
+    row.push(text_(p['q' + i], 200), answer);
   }
   if (!answered) return json_({ ok: false, error: 'answer_required' });
   var email = String(p.email || '').trim().slice(0, 200), phone = String(p.phone || '').trim();
   if (email && !EMAIL.test(email)) return json_({ ok: false, error: 'invalid_email' });
   if (phone && !/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
-  row = row.concat([text_(p.source || 'survey-page', 64)], fourth, [text_(p.name, 100), email, phone]);
+  row.push(text_(p.source || 'survey-page', 64), text_(p.name, 100), email, phone);
   return addRow_(SURVEY_TAB, SURVEY_HEADER, row);
 }
 

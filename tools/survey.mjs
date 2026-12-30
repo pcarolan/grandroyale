@@ -1,24 +1,21 @@
-// survey/index.html: four questions for blog readers after the friends-and-family pizza party (Dec 28, 2026).
+// survey/index.html: three questions for blog readers after the friends-and-family pizza party (Dec 28, 2026).
 // Reword, reorder or swap a question here and run `node build.mjs`; nothing else has to change. The page sends each
 // question's words along with its answer (form=survey), so the Sheet's "survey" tab always says what was asked.
 import { WALL_CSS } from './pages.mjs';
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// type: text (a box), one (tap one), many (tick any). Code.gs has room for four questions.
+// type: text (a box), one (tap one), many (tick any). Code.gs has room for three questions, plus the contact fields.
 export const SURVEY = {
   id: 'pizza-party-2026-12',
-  title: 'Four questions about our pizza.',
+  title: 'Three questions about our pizza.',
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
-  // Patrick, 2026-12-30: name and contact info come first. Optional, unless an answer below needs them
+  // Patrick, 2026-12-30: name and contact info come first, and are optional for everyone
   contact: { q: 'First, who are you?', hint: 'Optional, but it helps us get back to you.' },
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
     { type: 'many', q: 'Realistically, no BS: how would you want to enjoy our pizza?', hint: "Check as many as you want, but only what you'd actually do.",
       options: ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen'] },
-    // interest only: no offer, amounts, terms or returns on this page. A Yes needs the name and contact details up top
-    { type: 'one', q: 'Would you like to be involved in the business, or invest in it?', options: ['Yes', 'No'], needs: ['Yes'],
-      hint: 'If yes, leave your name and an email or number up top.' },
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
       // once the answers are in, these go straight to the party page; anything else gets the thank-you
       then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
@@ -90,7 +87,7 @@ ${body}
 </html>
 `;
 
-function question({ type, q, hint, options, then, needs }, i) {
+function question({ type, q, hint, options, then }, i) {
   const n = i + 1, num = `<span class="n">${n}.</span> `;
   const small = hint ? `\n      <p class="hint" id="h${n}">${esc(hint)}</p>` : '';
   const by = hint ? ` aria-describedby="h${n}"` : '';
@@ -101,10 +98,9 @@ function question({ type, q, hint, options, then, needs }, i) {
     </div>`;
   }
   const go = then ? ` data-go="${esc(then.go.join('|'))}" data-href="${esc(then.href)}"` : '';
-  const need = needs ? ` data-needs="${esc(needs.join('|'))}"` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
-  return `    <fieldset class="q" data-q="${esc(q)}"${go}${need}${by}>
+  return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>
       <legend>${num}${esc(q)}</legend>${small}
       <div class="picks ${type}">${picks}</div>
     </fieldset>`;

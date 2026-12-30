@@ -7,7 +7,7 @@ Four forms post to one Apps Script web app, bound to one Google Sheet ("Grand Ro
 | Opening-night text sign-up | no page now; the homepage card until 2026-12-30 | the first tab (or a tab named `sms`, if you add one) | `timestamp, phone, consent, source`, once per phone |
 | Bar owner pop up sign-up (`form=lead`) | `/cook` | `leads` (made on the first sign-up) | `timestamp, lead_status` (always `New`), then one column per field, `lead_source` last. One row per sign-up |
 | Party inquiry (`form=party`) | `/party`, which the homepage card and the survey lead to | `parties` (made on the first inquiry) | `timestamp, status` (always `New`), `name, email, phone, when, people, town, details, source`. An email or a phone required (`/party` asks for name and email) |
-| Survey (`form=survey`) | `/survey` | `survey` (made on the first answer) | `timestamp, survey, question_1, answer_1` to `question_3, answer_3, source`, then `question_4, answer_4, name, email, phone`. One row per person; name, email and phone may be empty, except that the page insists on them for a Yes to being involved or investing |
+| Survey (`form=survey`) | `/survey` | `survey` (made on the first answer) | `timestamp, survey, question_1, answer_1` to `question_3, answer_3, source`, then `name, email, phone`. One row per person; name, email and phone are optional |
 
 Leads need a last name and an email; everything else is optional. A hidden `website` field is a bot trap: if it's filled, nothing is written. `lead_source` is `cook-page`, or `cook-page:<tag>` when the link carried `?src=<tag>` (e.g. a flyer's QR code: `grandroyalepizza.com/cook/?src=flyer`).
 

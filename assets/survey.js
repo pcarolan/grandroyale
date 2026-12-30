@@ -4,8 +4,6 @@ import { normalizePhone } from './phone.js';
 // Code.gs writes one row per answer to the Sheet's "survey" tab. Each question's words go along with its answer.
 const MSG = {
   empty: 'Answer at least one. Any one.',
-  name: "We need a name. First name's fine.",
-  reach: 'We need an email or a number, so we can get back to you.',
   email: "That email doesn't look right. One more try.",
   phone: "That's not ten digits. Try again, we'll wait.",
   offline: "Our phone isn't plugged in yet. Come back in a day.",
@@ -34,12 +32,6 @@ function showError(text, field) {
 if (form) {
   form.addEventListener('input', clearError);
 
-  // did someone pick an answer that needs their name and a way to reach them?
-  const needed = () => [...form.querySelectorAll('.q[data-needs]')].some((q) => {
-    const picked = q.querySelector('input:checked');
-    return !!picked && q.dataset.needs.split('|').includes(picked.value);
-  });
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     // where the link was: "survey-page", or "survey:blog" for /survey/?src=blog
@@ -59,11 +51,10 @@ if (form) {
     if (!answered) return showError(MSG.empty);
 
     const el = form.elements;
+    // all three are optional; one that's typed has to look right (the same email rule as Code.gs)
     const typed = el.phone.value.trim();
     const who = { name: el.name.value.trim(), email: el.email.value.trim(), phone: typed ? normalizePhone(typed) || '' : '' };
-    if (needed() && !who.name) return showError(MSG.name, el.name);
-    if (needed() && !who.email && !typed) return showError(MSG.reach, el.email);
-    if (who.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who.email)) return showError(MSG.email, el.email);
+    if (who.email && !/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(who.email)) return showError(MSG.email, el.email);
     if (typed && !who.phone) return showError(MSG.phone, el.phone);
     for (const k of Object.keys(who)) body.set(k, who[k]);
 
