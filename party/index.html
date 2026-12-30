@@ -57,7 +57,7 @@
   .card input:focus, .card textarea:focus, .card button:focus-visible, .card a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
   .card [aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
   .picks { display: flex; gap: 8px; }
-  .picks.many { flex-direction: column; }
+  .picks.many, .picks.stack { flex-direction: column; }
   .pick { flex: 1 1 0; position: relative; cursor: pointer; font-weight: 700; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
@@ -66,6 +66,9 @@
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .contact { margin-top: 18px; }
+  .contact .f { margin: 0 0 14px; }
+  .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }

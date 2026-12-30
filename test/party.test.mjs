@@ -31,7 +31,7 @@ test('the way in: the survey (Yes and Maybe go straight there), and the menu scr
 
 test('Code.gs: an inquiry is one row in "parties"; bad ones and bots write nothing', () => {
   const sheets = [];
-  const add = (name) => { const rows = []; const s = { name, rows, getLastRow: () => rows.length, appendRow: (r) => rows.push([...r]), setFrozenRows() {},
+  const add = (name) => { const rows = []; const s = { name, rows, getLastRow: () => rows.length, getLastColumn: () => Math.max(0, ...rows.map((r) => r.length)), appendRow: (r) => rows.push([...r]), setFrozenRows() {},
     getRange: (r) => ({ setNumberFormat() {}, setValues: ([v]) => { rows[r - 1] = [...v]; } }) }; sheets.push(s); return s; };
   add('Sheet1');
   const ss = { getSheetByName: (n) => sheets.find((s) => s.name === n) || null, getSheets: () => sheets, insertSheet: add };

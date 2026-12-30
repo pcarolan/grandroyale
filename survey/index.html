@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survey: Grand Royale Pizza</title>
-<meta name="description" content="Three quick questions about our pizza.">
+<meta name="description" content="A few quick questions about our pizza.">
 <link rel="canonical" href="https://grandroyalepizza.com/survey/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grand Royale Pizza">
 <meta property="og:url" content="https://grandroyalepizza.com/survey/">
-<meta property="og:title" content="Three questions about our pizza.">
-<meta property="og:description" content="Three quick questions about our pizza.">
+<meta property="og:title" content="Four questions about our pizza.">
+<meta property="og:description" content="A few quick questions about our pizza.">
 <meta property="og:image" content="https://grandroyalepizza.com/lettering/wordmark-grand-royale.png">
 <meta name="theme-color" content="#ffffff">
 <style>
@@ -57,7 +57,7 @@
   .card input:focus, .card textarea:focus, .card button:focus-visible, .card a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
   .card [aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
   .picks { display: flex; gap: 8px; }
-  .picks.many { flex-direction: column; }
+  .picks.many, .picks.stack { flex-direction: column; }
   .pick { flex: 1 1 0; position: relative; cursor: pointer; font-weight: 700; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
@@ -66,6 +66,9 @@
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .contact { margin-top: 18px; }
+  .contact .f { margin: 0 0 14px; }
+  .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }
@@ -82,7 +85,7 @@
 <div class="scrap card">
   <i class="tape gaffer" aria-hidden="true"></i>
   <form id="survey" data-survey="pizza-party-2026-12" novalidate>
-    <h1>Three questions about our pizza.</h1>
+    <h1>Four questions about our pizza.</h1>
     <p class="intro">Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.</p>
     <p class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
     <div class="q" data-q="What would you change or like to see different about our pizza?">
@@ -97,6 +100,16 @@
     <fieldset class="q" data-q="Do you know anyone who wants to throw a pizza party or event?" data-go="Yes|Maybe" data-href="/party/?src=survey">
       <legend><span class="n">3.</span> Do you know anyone who wants to throw a pizza party or event?</legend>
       <div class="picks one"><label class="pick"><input type="radio" name="a3" value="Yes"><span>Yes</span></label><label class="pick"><input type="radio" name="a3" value="Maybe"><span>Maybe</span></label><label class="pick"><input type="radio" name="a3" value="No"><span>No</span></label></div>
+    </fieldset>
+    <fieldset class="q" data-q="Would you like to be involved in the business, or invest in it?">
+      <legend><span class="n">4.</span> Would you like to be involved in the business, or invest in it?</legend>
+      <div class="picks one stack"><label class="pick"><input type="radio" name="a4" value="Get involved"><span>Get involved</span></label><label class="pick"><input type="radio" name="a4" value="Invest"><span>Invest</span></label><label class="pick"><input type="radio" name="a4" value="Both"><span>Both</span></label><label class="pick"><input type="radio" name="a4" value="No"><span>No</span></label></div>
+      <div class="contact" data-on="Get involved|Invest|Both" hidden>
+        <p class="hint">Leave your name and a way to reach you. An email or a number is enough.</p>
+        <p class="f"><label class="ask" for="name">Your name</label><input id="name" name="name" aria-describedby="survey-error" type="text" autocomplete="name"></p>
+        <p class="f"><label class="ask" for="email">Your email</label><input id="email" name="email" aria-describedby="survey-error" type="email" autocomplete="email" inputmode="email"></p>
+        <p class="f"><label class="ask" for="phone">Or your number</label><input id="phone" name="phone" aria-describedby="survey-error" type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"></p>
+      </div>
     </fieldset>
     <p class="error" id="survey-error" role="alert" hidden></p>
     <button type="submit">Send it</button>

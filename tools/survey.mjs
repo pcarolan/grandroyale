@@ -1,14 +1,14 @@
-// survey/index.html: three questions for blog readers after the friends-and-family pizza party (Dec 28, 2026).
+// survey/index.html: four questions for blog readers after the friends-and-family pizza party (Dec 28, 2026).
 // Reword, reorder or swap a question here and run `node build.mjs`; nothing else has to change. The page sends each
 // question's words along with its answer (form=survey), so the Sheet's "survey" tab always says what was asked.
 import { WALL_CSS } from './pages.mjs';
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// type: text (a box), one (tap one), many (tick any). Code.gs has room for three questions.
+// type: text (a box), one (tap one), many (tick any). Code.gs has room for four questions.
 export const SURVEY = {
   id: 'pizza-party-2026-12',
-  title: 'Three questions about our pizza.',
+  title: 'Four questions about our pizza.',
   intro: "Thank you for joining us at Monday's pop-up. We had a great time. Your answers will help us decide the future of this business idea.",
   questions: [
     { type: 'text', q: 'What would you change or like to see different about our pizza?' },
@@ -17,6 +17,10 @@ export const SURVEY = {
     { type: 'one', q: 'Do you know anyone who wants to throw a pizza party or event?', options: ['Yes', 'Maybe', 'No'],
       // once the answers are in, these go straight to the party page; anything else gets the thank-you
       then: { go: ['Yes', 'Maybe'], href: '/party/?src=survey' } },
+    // interest only: no offer, amounts, terms or returns on this page
+    { type: 'one', q: 'Would you like to be involved in the business, or invest in it?', options: ['Get involved', 'Invest', 'Both', 'No'],
+      // these answers open the contact fields: a name, and an email or a phone number
+      contact: { on: ['Get involved', 'Invest', 'Both'], hint: 'Leave your name and a way to reach you. An email or a number is enough.' } },
   ],
   thanks: ['Got it. Thank you.', 'That helps us figure out what to do next.'],
 };
@@ -42,7 +46,7 @@ export const CARD_CSS = `
   .card input:focus, .card textarea:focus, .card button:focus-visible, .card a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
   .card [aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
   .picks { display: flex; gap: 8px; }
-  .picks.many { flex-direction: column; }
+  .picks.many, .picks.stack { flex-direction: column; }
   .pick { flex: 1 1 0; position: relative; cursor: pointer; font-weight: 700; }
   .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pick span { display: block; padding: 13px 14px; background: #fff; border: 2px solid var(--ink); font-size: 17px; }
@@ -51,6 +55,9 @@ export const CARD_CSS = `
   .pick input:checked + span { background: var(--ink); color: var(--paper); }
   .many .pick input:checked + span::before { background: var(--red); }
   .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+  .contact { margin-top: 18px; }
+  .contact .f { margin: 0 0 14px; }
+  .contact .ask { font-size: 17px; margin-bottom: 6px; }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .card .error { margin: 0 0 14px; padding-left: 10px; border-left: 4px solid var(--red); font-weight: 700; }
   .card button { display: block; width: 100%; min-height: 58px; padding: 10px 14px; font: 900 22px/1.1 "Arial Black", Arial, sans-serif; color: var(--paper); background: var(--red); border: 0; border-radius: 0; cursor: pointer; transform: rotate(.5deg); }
@@ -81,7 +88,7 @@ ${body}
 </html>
 `;
 
-function question({ type, q, hint, options, then }, i) {
+function question({ type, q, hint, options, then, contact }, i) {
   const n = i + 1, num = `<span class="n">${n}.</span> `;
   const small = hint ? `\n      <p class="hint" id="h${n}">${esc(hint)}</p>` : '';
   const by = hint ? ` aria-describedby="h${n}"` : '';
@@ -92,11 +99,19 @@ function question({ type, q, hint, options, then }, i) {
     </div>`;
   }
   const go = then ? ` data-go="${esc(then.go.join('|'))}" data-href="${esc(then.href)}"` : '';
+  const f = (id, label, attrs) => `<p class="f"><label class="ask" for="${id}">${label}</label><input id="${id}" name="${id}" aria-describedby="survey-error" ${attrs}></p>`;
+  const who = contact ? `
+      <div class="contact" data-on="${esc(contact.on.join('|'))}" hidden>
+        <p class="hint">${esc(contact.hint)}</p>
+        ${f('name', 'Your name', 'type="text" autocomplete="name"')}
+        ${f('email', 'Your email', 'type="email" autocomplete="email" inputmode="email"')}
+        ${f('phone', 'Or your number', 'type="tel" autocomplete="tel" inputmode="tel" placeholder="231 and the rest"')}
+      </div>` : '';
   const kind = type === 'many' ? 'checkbox' : 'radio';
   const picks = options.map((o) => `<label class="pick"><input type="${kind}" name="a${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
   return `    <fieldset class="q" data-q="${esc(q)}"${go}${by}>
       <legend>${num}${esc(q)}</legend>${small}
-      <div class="picks ${type}">${picks}</div>
+      <div class="picks ${type}${options.length > 3 && type === 'one' ? ' stack' : ''}">${picks}</div>${who}
     </fieldset>`;
 }
 
@@ -118,7 +133,7 @@ ${s.questions.map(question).join('\n')}
   </div>
 </div>
 `;
-  const desc = 'Three quick questions about our pizza.';
+  const desc = 'A few quick questions about our pizza.';
   const head = `<meta name="description" content="${desc}">
 <link rel="canonical" href="https://grandroyalepizza.com/survey/">
 <meta property="og:type" content="website">
