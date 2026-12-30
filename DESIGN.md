@@ -36,7 +36,9 @@ admit it. What changed (bees-pyrm.2):
   night we fire the oven.") Label `your number`, placeholder `231 and the rest` (no fake 555 number), success
   "Got it. We'll text (number) once, when the pizza's on." (Pat 2026-11-16 dropped "No newsletter, we promise.") Errors: "That's not ten
   digits. Try again, we'll wait." / "Our phone isn't plugged in yet. Come back in a day." / "Didn't go through.
-  Bad signal or bad luck; try once more." The crit's "the oven's hot" became "we fire the oven" (no "hot").
+  Bad signal or bad luck; try once more." **Pat 2026-12-30:** the card now asks for event
+  requests: "If you're interested in having us for an event, get a hold of us.", button "Get a hold of us", success "Got it. We'll
+  get back to you at (number) about your event." The crit's "the oven's hot" became "we fire the oven" (no "hot").
 - **Cecilia's slice is the resident.** On phones the first screen is the name, the slice (top-left, sized to fit,
   pointing at the card) and the card; the postcard and the names label fall below the fold. The pass first cut two
   scraps from her sketch (dice crown on the card, slice tip at the thank-you card); **Pat removed them the same day**

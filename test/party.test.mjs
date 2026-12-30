@@ -40,7 +40,7 @@ test('Code.gs: an inquiry is one row in "parties"; bad ones and bots write nothi
   vm.createContext(ctx);
   vm.runInContext(read('backend/Code.gs'), ctx);
   const post = (parameter) => ctx.doPost({ parameter });
-  assert.deepEqual(post({ form: 'party', email: 'a@example.com' }), { ok: false, error: 'name_required' });
+  assert.deepEqual(post({ form: 'party', name: 'A' }), { ok: false, error: 'email_or_phone_required' });
   assert.deepEqual(post({ form: 'party', name: 'A', email: '=x@example.com' }), { ok: false, error: 'invalid_email' });
   assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', phone: '555' }), { ok: false, error: 'invalid_phone' });
   assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', website: 'x' }), { ok: true });
@@ -48,5 +48,9 @@ test('Code.gs: an inquiry is one row in "parties"; bad ones and bots write nothi
   assert.deepEqual(post({ form: 'party', name: 'A', email: 'a@example.com', phone: '+12315550100', when: 'June', people: '40', town: 'Petoskey', details: '=1+1', source: 'party:survey' }), { ok: true });
   assert.equal(sheets[1].name, 'parties');
   assert.deepEqual(sheets[1].rows[1].slice(1), ['New', 'A', 'a@example.com', '+12315550100', 'June', '40', 'Petoskey', "'=1+1", 'party:survey']);
+  assert.deepEqual(post({ form: 'party', phone: '+12315550101', source: 'homepage' }), { ok: true }, 'the homepage card sends only a number');
+  assert.deepEqual(sheets[1].rows[2].slice(1), ['New', '', '', '+12315550101', '', '', '', '', 'homepage']);
   assert.equal(sheets[0].rows.length, 0, 'the SMS list is untouched');
+  assert.deepEqual(post({ phone: '+12315550102', consent: 'yes', source: 'landing' }), { ok: true }, 'the old sign-up still works');
+  assert.equal(sheets[0].rows[1][1], '+12315550102');
 });

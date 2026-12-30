@@ -1,3 +1,5 @@
+// The card on the homepage: leave a number and we'll get back to you about having us for an event (Pat 2026-12-30;
+// until then it was the opening-night text sign-up, which Code.gs still accepts).
 import { normalizePhone } from './phone.js';
 
 window.GR = Object.assign(window.GR || {}, { normalizePhone });
@@ -46,9 +48,9 @@ if (form) {
     if (!endpoint) return showError(MSG.offline, input);
 
     const body = new URLSearchParams({
+      form: 'party', // an event request, into the Sheet's "parties" tab; never the opening-night text list
       phone,
-      consent: 'yes', // submitting a number to get the text is the opt-in
-      source: 'landing',
+      source: 'homepage',
       ts: new Date().toISOString(),
     });
 

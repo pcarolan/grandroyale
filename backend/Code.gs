@@ -2,7 +2,7 @@
  * Grand Royale Pizza sign-up endpoint (Google Apps Script web app), bound to the "Grand Royale SMS list" Sheet.
  * Four forms post here, and each writes to its own tab by name. See backend/README.md to deploy.
  *
- * SMS card on the homepage (no `form`, or form=sms), into the first tab (or a tab named "sms" if there is one):
+ * Opening-night text sign-up (no `form`, or form=sms; the homepage card until 2026-12-30), into the first tab (or a tab named "sms" if there is one):
  *   phone=<+1XXXXXXXXXX>&consent=yes&source=landing&ts=<ISO>
  *   Appends [timestamp, phone, consent, source] once per phone; repeats return ok without a new row.
  *
@@ -18,10 +18,10 @@
  *   Appends one row per person, each question next to its answer, so rewording a question needs no change here.
  *   At least one answer is required. No name, phone or email is asked for or stored.
  *
- * Party inquiry on /party (form=party), into the "parties" tab (made on the first inquiry if it isn't there):
+ * Party or event inquiry on /party, and the homepage card, which sends only a phone (form=party), into the "parties" tab (made on the first inquiry if it isn't there):
  *   form=party&name=...&email=...&phone=<+1XXXXXXXXXX>&when=...&people=...&town=...&details=...&source=...
  *   &website=<honeypot, must be empty>
- *   Appends one row per inquiry, status "New". Name and email are required. Nothing is copied to the SMS list.
+ *   Appends one row per inquiry, status "New". An email or a phone is required. Nothing is copied to the SMS list.
  */
 
 var HEADER = ['timestamp', 'phone', 'consent', 'source'];
@@ -138,8 +138,8 @@ function party_(p) {
   if (String(p.website || '').trim()) return json_({ ok: true }); // the honeypot
 
   var name = text_(p.name, 100), email = String(p.email || '').trim().slice(0, 200), phone = String(p.phone || '').trim();
-  if (!name) return json_({ ok: false, error: 'name_required' });
-  if (!/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid_email' });
+  if (!email && !phone) return json_({ ok: false, error: 'email_or_phone_required' });
+  if (email && !/^[^\s@=+\-][^\s@]*@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid_email' });
   if (phone && !/^\+1\d{10}$/.test(phone)) return json_({ ok: false, error: 'invalid_phone' });
   return addRow_(PARTIES_TAB, PARTIES_HEADER, [new Date(), 'New', name, email, phone, text_(p.when, 200), text_(p.people, 100),
     text_(p.town, 100), text_(p.details, 1000), text_(p.source || 'party-page', 64)]);

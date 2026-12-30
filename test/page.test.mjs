@@ -16,12 +16,12 @@ test('form, error, success and number ids are present', () => {
   assert.match(html, /id="signup-success"[^>]*hidden[\s\S]*?<h3 tabindex="-1">/);
 });
 test('has the submit button with the right words', () => {
-  assert.match(html, /<button type="submit"[^>]*>Text me when the pizza's on<\/button>/);
+  assert.match(html, /<button type="submit"[^>]*>Get a hold of us<\/button>/);
   assert.doesNotMatch(html, /when they're hot/);
 });
 // _why crit (CRIT.md #2, bees-pyrm.2): the card talks like the person who wrote "PIZZA." on the flyer
 test('the card asks like a friend, not an intake form', () => {
-  assert.match(html, /<p class="lede">We're not open yet\. Leave your number and we'll text you the night we open\.<\/p>/);
+  assert.match(html, /<p class="lede">If you're interested in having us for an event, get a hold of us\.<\/p>/);
   assert.match(html, /<label for="phone">your number<\/label>/);
   assert.match(html, /placeholder="231 and the rest"/);
   assert.doesNotMatch(html, /555-0199/, 'no fake phone number on a wall of true things');
@@ -32,9 +32,16 @@ test('the card asks like a friend, not an intake form', () => {
 test('success says "Got it" and is quiet: no list, no newsletter, no confetti', () => {
   const ok = html.match(/<div class="success" id="signup-success" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
   assert.match(ok, /<h3 tabindex="-1">Got it\.<\/h3>/);
-  assert.match(ok, /<p>We'll text <strong id="signup-number"><\/strong> once, when the pizza's on\.<\/p>/);
+  assert.match(ok, /<p>We'll get back to you at <strong id="signup-number"><\/strong> about your event\.<\/p>/);
   assert.doesNotMatch(ok, /on the list|Yay|!/);
   assert.doesNotMatch(ok, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, 'no emoji');
+});
+test("signup.js sends an event request, and nothing that signs anyone up for texts", () => {
+  const js = read('assets/signup.js');
+  assert.match(js, /form: 'party'/);
+  assert.match(js, /source: 'homepage'/);
+  assert.doesNotMatch(js, /consent:/);
+  assert.doesNotMatch(html, /text you|text me|we'll text/i);
 });
 test('signup.js errors are said by a person', () => {
   const js = read('assets/signup.js');
@@ -44,7 +51,7 @@ test('signup.js errors are said by a person', () => {
   assert.doesNotMatch(js, /Enter a 10-digit|555-0199|isn't connected yet|Check your connection/);
 });
 test('the meta description matches the card', () => {
-  assert.match(html, /<meta name="description" content="[^"]*the night we open[^"]*">/);
+  assert.match(html, /<meta name="description" content="[^"]*having us for an event\? Get a hold of us[^"]*">/);
 });
 // Consent checkbox and fine print removed; submitting a number is the opt-in (bees-vo70.16)
 test('has no checkbox', () => assert.ok(!/type="checkbox"/.test(html)));
