@@ -1,4 +1,4 @@
-// The survey at /survey: three questions, no names, and the "survey" tab in Code.gs.
+// The survey at /survey: three questions, an optional name, and the "survey" tab in Code.gs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,16 +19,20 @@ test('survey/index.html is current (node build.mjs) and on the same wall', () =>
   assert.doesNotMatch(p, /display:\s*grid|flex-wrap|fonts\.googleapis|@font-face/);
 });
 
-test("Patrick's three questions, in order: a box, tick any, pick one; no contact details", () => {
+test("Patrick's three questions, in order; the heading counts them", () => {
   const p = read('survey/index.html');
   assert.deepEqual(SURVEY.questions.map((q) => [q.type, q.q]), [
     ['text', 'What would you change or like to see different about our pizza?'],
     ['many', 'Realistically, no BS: how would you want to enjoy our pizza?'],
     ['one', 'Do you know anyone who wants to throw a pizza party or event?'],
   ]);
+  assert.match(SURVEY.title, /^Three questions/);
   assert.equal((p.match(/class="q"/g) || []).length, 3);
   assert.deepEqual([...p.matchAll(/type="checkbox" name="a2" value="([^"]+)"/g)].map((m) => m[1]), ['A sit-down restaurant', 'At events: weddings, festivals, farmers markets', 'A food truck', 'Delivery', 'Frozen']);
-  assert.doesNotMatch(p, /name="(name|phone|email)"/);
+  assert.ok(p.indexOf('>Name (optional)</label>') > 0 && p.indexOf('>Name (optional)</label>') < p.indexOf('class="q"'), 'the name comes first');
+  assert.doesNotMatch(p, /<input[^>]*(email|phone|tel)/, 'no email or number');
+  assert.deepEqual([...p.matchAll(/name="a3" value="([^"]+)"/g)].map((m) => m[1]), ['Yes', 'Maybe', 'No']);
+  assert.doesNotMatch(p, /\brequired\b|\binvest/i, 'the name is optional, and no invest question');
   assert.doesNotMatch(p, /\bchecked\b[^+ ]*>/, 'nothing ticked for them');
 });
 
@@ -42,7 +46,7 @@ test('a blog post can end on a button', () => {
 // ---- Code.gs, run against a fake Spreadsheet ----
 function gs() {
   const sheets = [];
-  const add = (name) => { const rows = []; const s = { name, rows, getLastRow: () => rows.length, appendRow: (r) => rows.push([...r]), setFrozenRows() {},
+  const add = (name) => { const rows = []; const s = { name, rows, getLastRow: () => rows.length, getLastColumn: () => Math.max(0, ...rows.map((r) => r.length)), appendRow: (r) => rows.push([...r]), setFrozenRows() {},
     getRange: (r, c) => ({ setNumberFormat() {}, getDisplayValues: () => [], setValues: ([v]) => { rows[r - 1] = [...v]; } }) }; sheets.push(s); return s; };
   add('Sheet1');
   const ss = { getSheetByName: (n) => sheets.find((s) => s.name === n) || null, getSheets: () => sheets, insertSheet: add };
@@ -59,12 +63,25 @@ test('Code.gs: each person is one row in the "survey" tab, questions beside answ
   assert.deepEqual(post({ form: 'survey', survey: 'x', q1: 'Change?', a1: '', q2: 'Party?', a2: 'No' }), { ok: true });
   const tab = sheets[1];
   assert.equal(tab.name, 'survey');
-  assert.deepEqual(tab.rows[0], ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source']);
-  assert.deepEqual(tab.rows[1].slice(1), ['x', 'Change?', `'=IMPORTXML("x") more`, 'Party?', 'Yes', 'How?', 'At events; Frozen', 'survey:blog']);
+  assert.deepEqual(tab.rows[0], ['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source', 'name']);
+  assert.deepEqual(tab.rows[1].slice(1), ['x', 'Change?', `'=IMPORTXML("x") more`, 'Party?', 'Yes', 'How?', 'At events; Frozen', 'survey:blog', '']);
   assert.equal(tab.rows.length, 3);
   const all = SURVEY.questions[1].options.join('; ');
   assert.deepEqual(post({ form: 'survey', q2: 'How?', a2: all }), { ok: true });
   assert.equal(tab.rows[3][5], all, 'every choice fits in one answer');
+  assert.equal(sheets[0].rows.length, 0, 'the SMS list is untouched');
+});
+
+test('Code.gs: the name is saved when given; a tab from before gets the new column', () => {
+  const { sheets, post } = gs();
+  assert.deepEqual(post({ form: 'survey', a1: 'x' }), { ok: true });
+  const tab = sheets[1];
+  tab.rows.length = 0;   // as version 5 of the live script leaves it
+  tab.rows.push(['timestamp', 'survey', 'question_1', 'answer_1', 'question_2', 'answer_2', 'question_3', 'answer_3', 'source'], ['t', 'x', 'q', 'old answer', '', '', '', '', 'survey:blog']);
+  assert.deepEqual(post({ form: 'survey', q3: 'Party?', a3: 'Yes', name: '=Pat', source: 'survey:blog' }), { ok: true });
+  assert.deepEqual(tab.rows[0].slice(8), ['source', 'name']);
+  assert.equal(tab.rows[1][3], 'old answer');
+  assert.deepEqual(tab.rows[2].slice(7), ['Yes', 'survey:blog', "'=Pat"]);
   assert.equal(sheets[0].rows.length, 0, 'the SMS list is untouched');
 });
 

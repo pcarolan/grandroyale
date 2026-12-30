@@ -22,6 +22,13 @@ function showError(text, field) {
 }
 
 if (form) {
+  // someone who just left their name on the survey doesn't type it again here
+  try {
+    const who = JSON.parse(sessionStorage.getItem('gr-contact') || '{}');
+    sessionStorage.removeItem('gr-contact');
+    if (who.name && !form.elements.name.value) form.elements.name.value = who.name;
+  } catch (err) { /* an empty form is fine */ }
+
   form.addEventListener('input', () => { error.hidden = true; error.textContent = ''; });
 
   form.addEventListener('submit', async (event) => {

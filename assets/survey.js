@@ -33,6 +33,9 @@ if (form) {
     });
     if (!answered) return showError(MSG.empty);
 
+    const name = form.elements.name.value.trim(); // optional
+    body.set('name', name);
+
     const endpoint = (window.GR_CONFIG && window.GR_CONFIG.FORM_ENDPOINT) || '';
     if (!endpoint) return showError(MSG.offline);
 
@@ -58,6 +61,8 @@ if (form) {
     });
     const thank = () => { form.hidden = true; success.hidden = false; };
     if (go) {
+      // the party page fills this in, so nobody types it twice
+      try { if (name) sessionStorage.setItem('gr-contact', JSON.stringify({ name })); } catch (err) { /* then they type it */ }
       addEventListener('pagehide', thank, { once: true });
       location.assign(go);
       return;
